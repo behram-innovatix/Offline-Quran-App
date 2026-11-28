@@ -77,7 +77,7 @@ export default function RecitationsScreen() {
             <Text style={{ color: colors.text, fontWeight: '600' }}>{t('deleteAll')}</Text>
           </Pressable>
         </View>
-        {message ? <Text style={{ color: colors.accent, lineHeight: 20 }}>{message}</Text> : null}
+        {message ? <Text style={{ color: colors.danger, lineHeight: 20 }}>{message}</Text> : null}
       </View>
       <FlashList
         data={surahs.status === 'ready' ? surahs.data : []}

@@ -136,7 +136,7 @@ export default function QiblaScreen() {
       )}
 
       {lowAccuracy ? (
-        <Text style={[styles.message, { color: colors.accent }]}>{t('calibrate')}</Text>
+        <Text style={[styles.message, { color: colors.danger }]}>{t('calibrate')}</Text>
       ) : null}
       <Text style={[styles.message, { color: colors.textMuted }]}>{t('holdFlat')}</Text>
     </ScrollView>

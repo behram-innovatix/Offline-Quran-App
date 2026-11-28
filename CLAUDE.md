@@ -159,7 +159,7 @@ The user asked not to be asked for permission: implement directly.
 - **Floating player:** `src/components/mini-player.tsx`. It floats in the reader (list has a 110 px bottom pad) and sits above the tab bar (custom `tabBar` with `BottomTabBar`).
 - **Reading history:** `readingHistory` in the settings store (one entry per surah, latest ayah, max 30, `pushHistory`). Shown in `reading-history.tsx` on Home (list) and the Quran tab (row).
 - **Learn tab** (`(tabs)/learn.tsx`): `learn/facts` (interactive numbers, all from the DB via `src/db/learn.ts`, plus Meccan/Medinan bar, longest/shortest, juz explorer, sajdas, revelation-order toggle); `learn/history` (expandable timeline, `src/content/learn/history.ts`, en/ar, historical background only, no Quran text); `learn/quiz` (`src/content/learn/quiz.ts`: 10 questions, data-generated + history, best score in MMKV). The pipeline now stores `meta.uthmani_word_count` (77,430).
-- **Theme:** warm beige light (#F4EEDF) and warm sepia dark (#1C1913) in `src/components/theme.ts`.
+- **Theme (updated at the user's request):** the falah.io palette (Tailwind v4 amber/emerald/rose/zinc, OKLCH converted exactly to hex in `src/components/palette.ts`). Light: amber-50 background, white cards, zinc text, emerald-700 accent, amber-200 word highlight. Dark: zinc-950/900, emerald-400 accent, amber-800 highlight. `danger` = rose-800/rose-400 for errors. Contrast is WCAG AA for all text pairs. Icon/splash: emerald-900 + amber-400.
 - **Known gaps / next:** ayah-level audio sync (forced alignment), mushaf page view, custom adhan sound, app icon/splash, a Hijri date, iOS testing. On Windows the Write tool stores `\uXXXX` escapes in regexes as literal characters; this works the same but is harder to read.
 
 ## Decisions log

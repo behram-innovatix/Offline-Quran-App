@@ -12,11 +12,11 @@ import sharp from 'sharp';
 import { PROJECT_DIR } from './lib.ts';
 
 export const BRAND = {
-  green: '#0E4D3F',
-  greenLight: '#14624F',
-  gold: '#D9B45A',
-  paper: '#F6EFD9',
-  paperShade: '#E6DAB8',
+  green: '#004F3B' /* emerald-900 */,
+  greenLight: '#006045' /* emerald-800 */,
+  gold: '#FFB900' /* amber-400 */,
+  paper: '#FFFBEB' /* amber-50 */,
+  paperShade: '#FEF3C6' /* amber-100 */,
 };
 
 const SIZE = 1024;

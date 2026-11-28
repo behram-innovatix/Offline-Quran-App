@@ -129,7 +129,7 @@ export function AudioBar({ surah, surahName }: { surah: number; surahName: strin
           <Text style={{ color: colors.text, fontWeight: '600' }}>{rate}×</Text>
         </Pressable>
       </View>
-      {message ? <Text style={{ color: colors.accent, lineHeight: 20 }}>{message}</Text> : null}
+      {message ? <Text style={{ color: colors.danger, lineHeight: 20 }}>{message}</Text> : null}
     </View>
   );
 }

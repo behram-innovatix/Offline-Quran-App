@@ -72,7 +72,7 @@ export function LocationPicker() {
           <Text style={{ color: colors.text, fontWeight: '600' }}>{t('chooseCity')}</Text>
         </Pressable>
       </View>
-      {error ? <Text style={{ color: colors.accent }}>{error}</Text> : null}
+      {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
       <Text style={{ color: colors.textMuted, fontSize: 12 }}>{t('locationPrivacy')}</Text>
     </Card>
   );

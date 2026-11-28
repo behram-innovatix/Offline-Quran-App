@@ -133,7 +133,7 @@ function AdhanSettings() {
           trackColor={{ true: colors.accent }}
         />
       </View>
-      {denied ? <Text style={{ color: colors.accent }}>{t('notificationsDenied')}</Text> : null}
+      {denied ? <Text style={{ color: colors.danger }}>{t('notificationsDenied')}</Text> : null}
       {adhanEnabled ? (
         <>
           {DAILY_PRAYERS.map((p) => (

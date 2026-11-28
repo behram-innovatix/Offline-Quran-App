@@ -1,40 +1,59 @@
 import { useColorScheme } from 'react-native';
 
+import { amber, emerald, rose, zinc } from './palette';
+
 /**
- * Warm off-white / beige palette, chosen to be easy on the eyes.
- * Dark mode is a warm sepia (not pure black) with beige text.
+ * App theme built from the falah.io palette (Tailwind amber / emerald / rose / zinc).
+ * Light: warm off-white (amber-50) with emerald accents. Dark: zinc with emerald accents.
+ * All main text/background pairs meet WCAG AA contrast (checked when the palette was added).
  */
-const light = {
-  background: '#F4EEDF',
-  card: '#FBF7EC',
-  text: '#2E2A22',
-  textMuted: '#6F6656',
-  accent: '#3F6B4E',
-  accentText: '#FBF7EC',
-  border: '#E2D8C1',
-  chip: '#EAE1CC',
+export interface ThemeColors {
+  background: string;
+  card: string;
+  text: string;
+  textMuted: string;
+  accent: string;
+  accentText: string;
+  border: string;
+  chip: string;
+  highlight: string;
+  highlightText: string;
+  recitingAyah: string;
+  danger: string;
+}
+
+const light: ThemeColors = {
+  background: amber[50],
+  card: '#FFFFFF',
+  text: zinc[900],
+  textMuted: zinc[600],
+  accent: emerald[700],
+  accentText: '#FFFFFF',
+  border: zinc[200],
+  chip: emerald[50],
   /** Background behind the word being recited. */
-  highlight: '#E9D7A4',
-  highlightText: '#2E2A22',
+  highlight: amber[200],
+  highlightText: zinc[900],
   /** Background of the ayah being recited. */
-  recitingAyah: '#EFE5CC',
+  recitingAyah: amber[100],
+  /** Errors and warnings (offline, permission denied…). */
+  danger: rose[800],
 };
 
-const dark: typeof light = {
-  background: '#1C1913',
-  card: '#26221A',
-  text: '#E9E0CB',
-  textMuted: '#A89D86',
-  accent: '#C8A966',
-  accentText: '#1C1913',
-  border: '#3A3427',
-  chip: '#302A20',
-  highlight: '#6B5726',
-  highlightText: '#FFF6DE',
-  recitingAyah: '#2C271D',
+const dark: ThemeColors = {
+  background: zinc[950],
+  card: zinc[900],
+  text: zinc[100],
+  textMuted: zinc[400],
+  accent: emerald[400],
+  accentText: emerald[950],
+  border: zinc[800],
+  chip: zinc[800],
+  highlight: amber[800],
+  highlightText: amber[50],
+  recitingAyah: emerald[950],
+  danger: rose[400],
 };
-
-export type ThemeColors = typeof light;
 
 export function useThemeColors(): ThemeColors {
   return useColorScheme() === 'dark' ? dark : light;
