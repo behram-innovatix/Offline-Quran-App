@@ -22,6 +22,7 @@ import hashlib
 import json
 import math
 import re
+import shutil
 import sqlite3
 import sys
 import time
@@ -163,43 +164,66 @@ def align_surah(model, dictionary, star_id, roman, conn, reciter, surah):
     for ayah, text in ayahs:
         words += split_words(text, ayah, roman)
 
-    # Transcript: <star> (isti'adha, silence) + words + <star> (ending).
-    tokens: list[int] = [star_id]
-    lengths: list[int] = [1]
-    for w in words:
-        ids = [dictionary[c] for c in w.roman if c in dictionary]
-        tokens += ids
-        lengths.append(len(ids))
-    tokens.append(star_id)
-    lengths.append(1)
-
     path = audio_file(reciter, surah)
     wave = load_audio(path)
     duration_ms = round(wave.size(1) / SAMPLE_RATE * 1000)
-    est_frames = math.ceil(wave.size(1) / 320)
-    table = est_frames * (2 * len(tokens) + 1)
-    if table > MAX_TABLE_BYTES:
-        return None, f"skipped: too long for single-pass alignment ({table / 1e9:.1f} GB table)"
-
     em, samples_per_frame = emissions(model, wave)
-    if em.size(1) < len(tokens):
-        return None, "skipped: audio shorter than transcript"
-    targets = torch.tensor([tokens], dtype=torch.int32)
-    aligned, scores = F.forced_align(em, targets, blank=0)
-    spans = F.merge_tokens(aligned[0], scores[0].exp(), blank=0)
-    if len(spans) != len(tokens):
-        return None, f"failed: {len(spans)} spans for {len(tokens)} tokens"
-
+    total_frames = em.size(1)
     ms = lambda frame: round(frame * samples_per_frame / SAMPLE_RATE * 1000)
-    mean_prob = float(np.mean([s.score for s in spans]))
 
-    # Group spans back into words (skip the two stars).
-    idx = 1
-    out_words = []
-    for w, n in zip(words, lengths[1:-1]):
-        group = spans[idx : idx + n]
-        idx += n
-        out_words.append([w.ayah, w.start, w.end, ms(group[0].start)])
+    word_ids = [[dictionary[c] for c in w.roman if c in dictionary] for w in words]
+    total_tokens = sum(len(ids) for ids in word_ids) + 2
+    table = total_frames * (2 * total_tokens + 1)
+    frames_per_token = total_frames / total_tokens
+
+    if table <= MAX_TABLE_BYTES:
+        groups = [list(range(len(words)))]
+    else:
+        # Long surah: align in chunks of whole ayahs. Each chunk's audio window is
+        # generous; the closing <star> absorbs the following chunk's speech.
+        budget = MAX_TABLE_BYTES / 4
+        group_tokens = int(math.sqrt(budget / (2 * 1.6 * frames_per_token)))
+        groups, current, count = [], [], 0
+        for i, w in enumerate(words):
+            starts_new_ayah = i > 0 and w.ayah != words[i - 1].ayah and words[i - 1].ayah != 0
+            if starts_new_ayah and count >= group_tokens:
+                groups.append(current)
+                current, count = [], 0
+            current.append(i)
+            count += len(word_ids[i])
+        if current:
+            groups.append(current)
+
+    start_frames: list[int] = []
+    probs: list[float] = []
+    pos = 0
+    last_end_frame = 0
+    for gi, group in enumerate(groups):
+        tokens = [star_id] + [t for i in group for t in word_ids[i]] + [star_id]
+        if gi == len(groups) - 1:
+            window_end = total_frames
+        else:
+            est = int(sum(len(word_ids[i]) for i in group) * frames_per_token)
+            window_end = min(total_frames, pos + int(est * 1.6) + 500)
+        window = em[:, pos:window_end]
+        if window.size(1) < len(tokens):
+            return None, f"failed: audio window too short for chunk {gi + 1}/{len(groups)}"
+        aligned, scores = F.forced_align(window, torch.tensor([tokens], dtype=torch.int32), blank=0)
+        spans = F.merge_tokens(aligned[0], scores[0].exp(), blank=0)
+        if len(spans) != len(tokens):
+            return None, f"failed: {len(spans)} spans for {len(tokens)} tokens (chunk {gi + 1})"
+        k = 1
+        for i in group:
+            n = len(word_ids[i])
+            start_frames.append(pos + spans[k].start)
+            probs += [s.score for s in spans[k : k + n]]
+            k += n
+        last_end_frame = pos + spans[-2].end
+        pos = last_end_frame
+
+    mean_prob = float(np.mean(probs))
+    out_words = [[w.ayah, w.start, w.end, ms(f)] for w, f in zip(words, start_frames)]
+    chunk_note = f", {len(groups)} chunks" if len(groups) > 1 else ""
 
     # Quality checks.
     starts = [w[3] for w in out_words]
@@ -210,7 +234,7 @@ def align_surah(model, dictionary, star_id, roman, conn, reciter, surah):
     if mean_prob < MIN_MEAN_PROB:
         return None, f"failed: low confidence (mean token probability {mean_prob:.2f})"
 
-    last_end = ms(spans[-2].end)  # end of the last word, before the closing star
+    last_end = ms(last_end_frame)  # end of the last word, before the closing star
     ayah_times = []
     for ayah, _ in ayahs:
         ws = [w for w in out_words if w[0] == ayah]
@@ -225,13 +249,15 @@ def align_surah(model, dictionary, star_id, roman, conn, reciter, surah):
         "meanProb": round(mean_prob, 3),
         "ayahs": ayah_ranges,
         "words": out_words,
-    }, f"ok (mean token probability {mean_prob:.2f}, {len(out_words)} words)"
+    }, f"ok (mean token probability {mean_prob:.2f}, {len(out_words)} words{chunk_note})"
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--reciter", required=True)
-    ap.add_argument("--surahs", default="bundled", help="'bundled', 'all', or e.g. 1,18,36")
+    ap.add_argument("--surahs", default="bundled", help="'bundled', 'all' (bundled first), or e.g. 1,18,36")
+    ap.add_argument("--max-table", type=float, default=None, help="testing: force chunking (bytes)")
+    ap.add_argument("--out", default=None, help="testing: write to this file instead")
     args = ap.parse_args()
 
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
@@ -241,11 +267,14 @@ def main() -> None:
     if args.surahs == "bundled":
         surahs = BUNDLED_SURAHS
     elif args.surahs == "all":
-        surahs = list(range(1, 115))
+        surahs = BUNDLED_SURAHS + [s for s in range(1, 115) if s not in BUNDLED_SURAHS]
     else:
         surahs = [int(s) for s in args.surahs.split(",")]
 
-    out_path = OUT_DIR / f"{args.reciter}.json"
+    global MAX_TABLE_BYTES
+    if args.max_table:
+        MAX_TABLE_BYTES = int(args.max_table)
+    out_path = Path(args.out) if args.out else OUT_DIR / f"{args.reciter}.json"
     result = (
         json.loads(out_path.read_text(encoding="utf-8"))
         if out_path.exists()
@@ -259,7 +288,11 @@ def main() -> None:
     dictionary = bundle.get_dict(star="*")
     star_id = dictionary["*"]
     roman = uroman.Uroman()
-    conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+    # Read the text from a private copy so the app database can be rebuilt while this runs.
+    WORK_DIR.mkdir(parents=True, exist_ok=True)
+    text_db = WORK_DIR / "quran-text.db"
+    shutil.copyfile(DB_PATH, text_db)
+    conn = sqlite3.connect(f"file:{text_db}?mode=ro", uri=True)
     torch.set_num_threads(max(1, torch.get_num_threads()))
 
     for surah in surahs:
@@ -277,7 +310,7 @@ def main() -> None:
             result["surahs"] = dict(sorted(result["surahs"].items(), key=lambda kv: int(kv[0])))
             out_path.write_text(json.dumps(result, separators=(",", ":")), encoding="utf-8")
 
-    print(f"Aligned surahs in {out_path.relative_to(ROOT)}: {len(result['surahs'])}")
+    print(f"Aligned surahs in {out_path}: {len(result['surahs'])}")
 
 
 if __name__ == "__main__":
