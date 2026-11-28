@@ -1,15 +1,18 @@
 # quran-offline — Project Brief
 
-The user is new to React Native. Explain every step before doing it: what will run, which technology it uses, and why. Keep explanations short and plain. **Pause and ask before installing anything globally, creating accounts, or doing anything that needs the user's login.** Confirm with the user between steps.
+The user is new to React Native. Explain every step before doing it: what will run, which technology it uses, and why. Keep explanations short and plain. **Pause and ask before installing anything globally, creating accounts, or doing anything that needs the user's login.** Do not stop for confirmation between ordinary implementation steps (see the decisions log).
 
 ## Project layout
+
 - Project root = Expo app root = git repo root: `C:\Users\behram.khattak\Desktop\Work\quran-app-offline` (this folder). There is no `quran-offline/` subfolder.
 - Screens: `src/app/`. Other code: `src/db`, `src/audio`, `src/prayer`, `src/content`, `src/components`, `src/i18n`, `src/store`, `src/utils`.
 - The content pipeline lives in `pipeline/`.
 - The npm package name is still `quran-offline` (package.json, app.json slug).
 
 ## Product
+
 A free, ad-free, fully offline Quran app for Android, published on Google Play. iOS comes later from the same code, so avoid Android-only libraries.
+
 - Free forever: no paid features, no in-app purchases, no ads, no analytics, no tracking, no accounts, no login, no cloud. All user data stays on the phone.
 - Fully offline after install. The internet is used ONLY to download Arabic recitation audio. When the user tries to download without a connection, the app shows exactly: "Downloading this recitation needs an internet connection. Connect to Wi-Fi or mobile data and try again."
 - Arabic is the main language: the Quran is always shown in Arabic (Uthmani script). A translation line can be shown underneath, switched between Urdu, Hindi and Bengali, or hidden.
@@ -17,6 +20,7 @@ A free, ad-free, fully offline Quran app for Android, published on Google Play. 
 - Interface languages: Arabic and English, right-to-left aware.
 
 ## Content sources (all free to use, with attribution)
+
 - **Arabic text and font:** King Fahd Complex (KFGQPC) Uthmanic Hafs text v20 with its matching KFGQPC Uthmanic Script Hafs font (QuranEnc provides the package). Ship both unchanged.
 - **Arabic search text:** Tanzil "simple-clean" text (CC BY 3.0; credit and link to tanzil.net; no changes).
 - **Translations** (bundled; the official KFGQPC editions from QuranEnc.com via its API `https://quranenc.com/api/v1/translation/sura/{key}/{sura}`):
@@ -29,9 +33,11 @@ A free, ad-free, fully offline Quran app for Android, published on Google Play. 
 - **Quran metadata** (surahs, juz, pages): QUL by Tarteel.
 
 ## ⚠️ CRITICAL RULE
+
 **Never type, generate or "fix" any Quran text or translation text from memory.** All Quran and translation text must come from the downloaded source files through a script, and be verified by checksum. If a source cannot be downloaded, STOP and tell the user; do not substitute anything.
 
 ## Tech stack (decided)
+
 - Expo (latest stable SDK) + TypeScript (strict mode) + Expo Router, with expo-dev-client (development builds).
 - expo-sqlite with FTS5 full-text search: Quran text, translations, bookmarks, notes, search.
 - react-native-mmkv: settings and last-read position.
@@ -50,6 +56,7 @@ A free, ad-free, fully offline Quran app for Android, published on Google Play. 
 - Install every Expo-related package with `npx expo install` so versions match the SDK.
 
 ## Code quality and security standards
+
 - TypeScript strict; no `any` unless justified in a comment.
 - ESLint + Prettier clean before every commit; npm scripts: `lint`, `format`, `typecheck`, `test`.
 - Folder structure: `app/` (screens), `src/db`, `src/audio`, `src/prayer`, `src/content`, `src/components`, `src/i18n`, `src/store`, `src/utils`, `pipeline/`.
@@ -63,6 +70,7 @@ A free, ad-free, fully offline Quran app for Android, published on Google Play. 
 - Use git from the start, with small, clearly described commits.
 
 ## Session 1 plan (step by step, confirm between steps)
+
 1. Check environment (node -v, npm -v, git --version).
 2. Create the Expo project `quran-offline` with TypeScript and Expo Router; initialize git; explain the generated files.
 3. Set up ESLint, Prettier, strict TypeScript, Jest, and the npm scripts; make sure lint, typecheck and test pass.
@@ -75,14 +83,27 @@ A free, ad-free, fully offline Quran app for Android, published on Google Play. 
 10. Guide the user to run the app on their Android phone: (a) quick preview if possible; (b) EAS development build (eas-cli, eas login, eas build:configure, eas build --profile development --platform android), install the APK, then `npx expo start`; (c) preview build (`eas build --profile preview --platform android`) to test fully offline in airplane mode.
 
 ## Progress
+
 - [x] Step 1: environment checked (2026-11-28). Now Node v24.22.3 LTS, npm 11.19.1, git 2.51.1.
 - [x] Step 2: Expo project created (2026-11-28) with `create-expo-app@latest` default template: Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6 (strict already on), Expo Router. The template made the git repo with an "Initial commit" (later moved up to the project root). It includes `AGENTS.md` (Expo's own AI guidance: always check the SDK 58 docs, never trust memory for Expo APIs).
-- [ ] Step 3 onward. Known issue to fix in step 3: `npx tsc --noEmit` shows 3 errors in the template demo files (missing `expo-env.d.ts`, which `expo start` generates, for the CSS imports; a ref type mismatch in `app-tabs.web.tsx`).
+- [x] Step 3: quality tooling (2026-11-28).
+  - ESLint flat config (`eslint.config.js`): `eslint-config-expo` + `eslint-plugin-prettier/recommended`, with `no-explicit-any` set to error.
+  - Prettier: `.prettierrc` (single quotes, width 100, LF) and `.prettierignore`, which excludes the downloaded sources and generated content so they are never reformatted.
+  - `.gitattributes` forces LF (the user's git has `core.autocrlf=true`).
+  - tsconfig: strict + `noUncheckedIndexedAccess`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`; `types: ["jest"]` (TS 6 no longer auto-loads `@types`); `pipeline/` is excluded (it gets its own tsconfig).
+  - Jest 30 + jest-expo 58 + @testing-library/react-native 14. Tests live in `__tests__/*-test.tsx`. Never put tests in `src/app/`, because every file there becomes a route.
+  - npm scripts: `lint`, `format`, `format:check`, `typecheck`, `test`, `test:watch`, `check` (lint + typecheck + test).
+  - Windows gotcha: in PowerShell, `npx expo install X "--" --dev` lost `--dev`, so devDependencies were moved with `npm install --save-dev`. Use `npm install --save-dev <pkg>@<version expo chose>` for dev tools.
+  - `@parcel/watcher` install script is not approved under npm 11 `allowScripts`; it uses prebuilt binaries, so it is left unapproved.
+- [ ] Step 4 onward
 
 ## Decisions log
+
 - 2026-11-28: Project root is `quran-app-offline` (the brief named `mobile-apps`, which did not exist).
 - 2026-11-28: Use Node 24 LTS (Expo supports LTS releases only). Node is managed by Laravel Herd's nvm (`C:\Users\behram.khattak\.config\herd\bin\nvm\nvm.exe`); `C:\Program Files\nodejs` is a symlink it controls. Active: v24.22.3 (switch with `nvm use <version>`).
 - 2026-11-28: Screens live in `src/app/` (SDK 58 template convention) instead of a top-level `app/`. All other code goes in `src/db`, `src/audio`, etc., as the brief says.
 - 2026-11-28: Flattened the project: everything from `quran-offline/` (including `.git`, `node_modules` and hidden files) was moved up into `quran-app-offline/`, and the empty subfolder was deleted. The git history ("Initial commit") was kept, and CLAUDE.md is now tracked in the repo. `.claude/settings.json` (Expo plugin, committed) and `.claude/settings.local.json` (personal, gitignored) share one `.claude/` folder.
 - 2026-11-28: Git is **local commits only**. Never add a remote and never push. Make a small commit after each step.
+- 2026-11-28: The user said not to ask for permission between implementation steps. Proceed through the steps and keep explaining briefly. Still stop for global installs, accounts/logins, or a content source that fails.
+- 2026-11-28: Removed the template demo (screens, components, hooks, constants, demo images, reset-project script) and replaced it with a minimal Stack layout and a placeholder home screen.
 - 2026-11-28: No Android Studio needed; Android builds run on EAS (cloud).
