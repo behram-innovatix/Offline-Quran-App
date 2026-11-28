@@ -1,0 +1,88 @@
+# quran-offline — Project Brief
+
+The user is new to React Native. Explain every step before doing it: what will run, which technology it uses, and why. Keep explanations short and plain. **Pause and ask before installing anything globally, creating accounts, or doing anything that needs the user's login.** Confirm with the user between steps.
+
+## Project layout
+- Project root = Expo app root = git repo root: `C:\Users\behram.khattak\Desktop\Work\quran-app-offline` (this folder). There is no `quran-offline/` subfolder.
+- Screens: `src/app/`. Other code: `src/db`, `src/audio`, `src/prayer`, `src/content`, `src/components`, `src/i18n`, `src/store`, `src/utils`.
+- The content pipeline lives in `pipeline/`.
+- The npm package name is still `quran-offline` (package.json, app.json slug).
+
+## Product
+A free, ad-free, fully offline Quran app for Android, published on Google Play. iOS comes later from the same code, so avoid Android-only libraries.
+- Free forever: no paid features, no in-app purchases, no ads, no analytics, no tracking, no accounts, no login, no cloud. All user data stays on the phone.
+- Fully offline after install. The internet is used ONLY to download Arabic recitation audio. When the user tries to download without a connection, the app shows exactly: "Downloading this recitation needs an internet connection. Connect to Wi-Fi or mobile data and try again."
+- Arabic is the main language: the Quran is always shown in Arabic (Uthmani script). A translation line can be shown underneath, switched between Urdu, Hindi and Bengali, or hidden.
+- Translations are text only and never recited. Audio is the Arabic recitation only.
+- Interface languages: Arabic and English, right-to-left aware.
+
+## Content sources (all free to use, with attribution)
+- **Arabic text and font:** King Fahd Complex (KFGQPC) Uthmanic Hafs text v20 with its matching KFGQPC Uthmanic Script Hafs font (QuranEnc provides the package). Ship both unchanged.
+- **Arabic search text:** Tanzil "simple-clean" text (CC BY 3.0; credit and link to tanzil.net; no changes).
+- **Translations** (bundled; the official KFGQPC editions from QuranEnc.com via its API `https://quranenc.com/api/v1/translation/sura/{key}/{sura}`):
+  - Urdu: Muhammad Ibrahim Junagarhi (key `urdu_junagarhi`), with footnotes
+  - Hindi: Azizul Haq Al-Omari (key `hindi_omari`)
+  - Bengali: Abu Bakr Muhammad Zakaria (key `bengali_zakaria`), with footnotes
+  - QuranEnc terms: no edits, keep footnotes, credit the source and show the version number.
+- **Recitations:** KFGQPC recordings (officially licensed for free use in apps), Hafs, one file per surah: Ali Al-Hudhaifi, Muhammad Ayyub, Abdullah Basfar. Ayah start/end timings will be generated in-house with forced alignment later.
+- **Prayer times and Qibla:** the `adhan` npm library (MIT), calculated on the device. Manual city choice from a trimmed GeoNames cities15000 list (CC BY 4.0) when GPS is denied.
+- **Quran metadata** (surahs, juz, pages): QUL by Tarteel.
+
+## ⚠️ CRITICAL RULE
+**Never type, generate or "fix" any Quran text or translation text from memory.** All Quran and translation text must come from the downloaded source files through a script, and be verified by checksum. If a source cannot be downloaded, STOP and tell the user; do not substitute anything.
+
+## Tech stack (decided)
+- Expo (latest stable SDK) + TypeScript (strict mode) + Expo Router, with expo-dev-client (development builds).
+- expo-sqlite with FTS5 full-text search: Quran text, translations, bookmarks, notes, search.
+- react-native-mmkv: settings and last-read position.
+- zustand: app state.
+- @shopify/flash-list: long ayah lists.
+- react-native-track-player: audio (background play, lock-screen controls, speed).
+- expo-file-system: resumable downloads into app-private storage, checksum-verified.
+- expo-location: GPS and true heading for Qibla.
+- @notifee/react-native: exact-time adhan notifications.
+- adhan: prayer times and Qibla.
+- i18next + react-i18next: interface text.
+- expo-font: KFGQPC font.
+- Quality: ESLint (`npx expo lint`), Prettier, Jest with jest-expo and @testing-library/react-native.
+- Builds: EAS Build (Android first).
+- Content pipeline: Node.js + TypeScript scripts in a separate `/pipeline` folder that download sources, verify them, and build the bundled SQLite database.
+- Install every Expo-related package with `npx expo install` so versions match the SDK.
+
+## Code quality and security standards
+- TypeScript strict; no `any` unless justified in a comment.
+- ESLint + Prettier clean before every commit; npm scripts: `lint`, `format`, `typecheck`, `test`.
+- Folder structure: `app/` (screens), `src/db`, `src/audio`, `src/prayer`, `src/content`, `src/components`, `src/i18n`, `src/store`, `src/utils`, `pipeline/`.
+- Small, typed functions; unit tests for prayer-time calculation, Qibla bearing, search normalization (Arabic diacritics, alef/hamza forms) and ayah lookup.
+- Android permissions: request only what is needed (location, notifications, exact alarms, foreground media service, internet for downloads); block all others via `android.blockedPermissions` in app.json. Ask for location only when the user opens prayer times or Qibla.
+- HTTPS only; never allow cleartext traffic.
+- Verify every downloaded file against its checksum before using it.
+- No secrets or API keys in the code.
+- Enable R8/ProGuard for release builds via expo-build-properties.
+- Commit package-lock.json; run `npm audit` and report findings.
+- Use git from the start, with small, clearly described commits.
+
+## Session 1 plan (step by step, confirm between steps)
+1. Check environment (node -v, npm -v, git --version).
+2. Create the Expo project `quran-offline` with TypeScript and Expo Router; initialize git; explain the generated files.
+3. Set up ESLint, Prettier, strict TypeScript, Jest, and the npm scripts; make sure lint, typecheck and test pass.
+4. Create the folder structure with short README notes in each folder.
+5. Install the libraries and configure app.json (app name, Android package name, permissions, blocked permissions, expo-build-properties).
+6. Build the content pipeline in /pipeline: download the KFGQPC Hafs text and font, Tanzil simple-clean text, the three translations and QUL metadata; save license info and versions; verify checksums; produce the bundled SQLite database. Stop and ask if any source fails.
+7. First screens: surah list, surah reader (Arabic with KFGQPC font, translation line with Urdu/Hindi/Bengali/off switch), basic settings. Remember last-read position.
+8. Credits screen naming every source, translator, version and license.
+9. Run lint, typecheck and tests; summarize what was built and what comes next (audio, prayer times, Qibla, downloads).
+10. Guide the user to run the app on their Android phone: (a) quick preview if possible; (b) EAS development build (eas-cli, eas login, eas build:configure, eas build --profile development --platform android), install the APK, then `npx expo start`; (c) preview build (`eas build --profile preview --platform android`) to test fully offline in airplane mode.
+
+## Progress
+- [x] Step 1: environment checked (2026-11-28). Now Node v24.22.3 LTS, npm 11.19.1, git 2.51.1.
+- [x] Step 2: Expo project created (2026-11-28) with `create-expo-app@latest` default template: Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6 (strict already on), Expo Router. The template made the git repo with an "Initial commit" (later moved up to the project root). It includes `AGENTS.md` (Expo's own AI guidance: always check the SDK 58 docs, never trust memory for Expo APIs).
+- [ ] Step 3 onward. Known issue to fix in step 3: `npx tsc --noEmit` shows 3 errors in the template demo files (missing `expo-env.d.ts`, which `expo start` generates, for the CSS imports; a ref type mismatch in `app-tabs.web.tsx`).
+
+## Decisions log
+- 2026-11-28: Project root is `quran-app-offline` (the brief named `mobile-apps`, which did not exist).
+- 2026-11-28: Use Node 24 LTS (Expo supports LTS releases only). Node is managed by Laravel Herd's nvm (`C:\Users\behram.khattak\.config\herd\bin\nvm\nvm.exe`); `C:\Program Files\nodejs` is a symlink it controls. Active: v24.22.3 (switch with `nvm use <version>`).
+- 2026-11-28: Screens live in `src/app/` (SDK 58 template convention) instead of a top-level `app/`. All other code goes in `src/db`, `src/audio`, etc., as the brief says.
+- 2026-11-28: Flattened the project: everything from `quran-offline/` (including `.git`, `node_modules` and hidden files) was moved up into `quran-app-offline/`, and the empty subfolder was deleted. The git history ("Initial commit") was kept, and CLAUDE.md is now tracked in the repo. `.claude/settings.json` (Expo plugin, committed) and `.claude/settings.local.json` (personal, gitignored) share one `.claude/` folder.
+- 2026-11-28: Git is **local commits only**. Never add a remote and never push. Make a small commit after each step.
+- 2026-11-28: No Android Studio needed; Android builds run on EAS (cloud).
