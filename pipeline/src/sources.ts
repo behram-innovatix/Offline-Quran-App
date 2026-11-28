@@ -59,6 +59,13 @@ const TANZIL_LICENSE: License = {
     'Verbatim copying only (no changes to the text); credit Tanzil Project with a link to https://tanzil.net; keep the license header with the text.',
 };
 
+const GEONAMES_LICENSE: License = {
+  name: 'Creative Commons Attribution 4.0 (CC BY 4.0)',
+  url: 'https://creativecommons.org/licenses/by/4.0/',
+  terms:
+    'Credit GeoNames (geonames.org). The city list is trimmed (names, country, coordinates, population) for the manual location picker.',
+};
+
 export const SOURCES: readonly Source[] = [
   {
     kind: 'file',
@@ -100,6 +107,30 @@ export const SOURCES: readonly Source[] = [
     version: '1.0',
     license: TANZIL_LICENSE,
     licensePageUrl: 'https://tanzil.net/docs/quran_metadata',
+  },
+  {
+    kind: 'file',
+    id: 'geonames-cities15000',
+    title: 'GeoNames cities with a population over 15,000 (cities15000)',
+    publisher: 'GeoNames (geonames.org)',
+    url: 'https://download.geonames.org/export/dump/cities15000.zip',
+    homepage: 'https://www.geonames.org',
+    fileName: 'cities15000.zip',
+    version: 'daily export (snapshot pinned by checksum)',
+    license: GEONAMES_LICENSE,
+    licensePageUrl: 'https://download.geonames.org/export/dump/readme.txt',
+  },
+  {
+    kind: 'file',
+    id: 'geonames-countryinfo',
+    title: 'GeoNames country information (countryInfo.txt)',
+    publisher: 'GeoNames (geonames.org)',
+    url: 'https://download.geonames.org/export/dump/countryInfo.txt',
+    homepage: 'https://www.geonames.org',
+    fileName: 'countryInfo.txt',
+    version: 'daily export (snapshot pinned by checksum)',
+    license: GEONAMES_LICENSE,
+    licensePageUrl: 'https://download.geonames.org/export/dump/readme.txt',
   },
   {
     kind: 'quranenc-translation',

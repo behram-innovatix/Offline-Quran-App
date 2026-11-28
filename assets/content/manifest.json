@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "files": {
     "assets/content/quran.db": {
-      "sha256": "93c02979c82b6b5ee2ee73f7a9362852e7752036ece985cd21a88dc2eb0e862d",
-      "bytes": 25501696
+      "sha256": "1ee60035f2b2c91d392a82933d95828359c0969a05b342c1b9ed2d5a1e7d563b",
+      "bytes": 29286400
     },
     "assets/fonts/Hafs_20.ttf": {
       "sha256": "27a0727ef2f644da13b5b254befb85a7f3539d095a94caaceea2079cf5d7be5a",
@@ -22,6 +22,14 @@
     "tanzil-metadata": {
       "version": "1.0",
       "sha256": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a"
+    },
+    "geonames-cities15000": {
+      "version": "daily export (snapshot pinned by checksum)",
+      "sha256": "6d84df3446bbe194ecdf21018b3e14f0d9775ae403916fdfa1528a437bb8aa47"
+    },
+    "geonames-countryinfo": {
+      "version": "daily export (snapshot pinned by checksum)",
+      "sha256": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04"
     },
     "quranenc-urdu-junagarhi": {
       "version": "1.1.3",

@@ -20,6 +20,20 @@
     "bytes": 77234,
     "version": "1.0"
   },
+  "geonames-cities15000": {
+    "url": "https://download.geonames.org/export/dump/cities15000.zip",
+    "file": "cities15000.zip",
+    "sha256": "6d84df3446bbe194ecdf21018b3e14f0d9775ae403916fdfa1528a437bb8aa47",
+    "bytes": 3369192,
+    "version": "daily export (snapshot pinned by checksum)"
+  },
+  "geonames-countryinfo": {
+    "url": "https://download.geonames.org/export/dump/countryInfo.txt",
+    "file": "countryInfo.txt",
+    "sha256": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04",
+    "bytes": 32112,
+    "version": "daily export (snapshot pinned by checksum)"
+  },
   "quranenc-urdu-junagarhi": {
     "url": "https://quranenc.com/downloads/sqlite/urdu_junagarhi.sqlite",
     "file": "urdu_junagarhi.sqlite",

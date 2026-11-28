@@ -357,7 +357,84 @@ CREATE VIRTUAL TABLE ayahs_search USING fts5(
   text_normalized,
   tokenize = 'unicode61 remove_diacritics 2'
 );
+
+-- Manual location picker (GeoNames cities15000, trimmed).
+CREATE TABLE cities (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  ascii_name TEXT NOT NULL,
+  search_key TEXT NOT NULL,
+  arabic_search TEXT,
+  country_code TEXT NOT NULL,
+  country_name TEXT NOT NULL,
+  latitude REAL NOT NULL,
+  longitude REAL NOT NULL,
+  population INTEGER NOT NULL
+);
+CREATE INDEX cities_search_key ON cities(search_key);
 `;
+
+// ---------- GeoNames ----------
+
+interface City {
+  id: number;
+  name: string;
+  asciiName: string;
+  arabicNames: string[];
+  countryCode: string;
+  latitude: number;
+  longitude: number;
+  population: number;
+}
+
+const ARABIC_SCRIPT = /[؀-ۿ]/;
+
+function parseCities(zipBytes: Uint8Array): City[] {
+  const entries = unzipSync(zipBytes);
+  const txt = entries['cities15000.txt'] ?? fail('cities15000.zip: cities15000.txt not found');
+  const lines = decodeUtf8(txt, 'cities15000.txt')
+    .split('\n')
+    .filter((l) => l.length > 0);
+  const cities = lines.map((line, i) => {
+    const c = line.split('\t');
+    if (c.length !== 19)
+      fail(`cities15000.txt line ${i + 1}: expected 19 columns, got ${c.length}`);
+    const latitude = Number(c[4]);
+    const longitude = Number(c[5]);
+    if (!Number.isFinite(latitude) || Math.abs(latitude) > 90)
+      fail(`city line ${i + 1}: bad latitude`);
+    if (!Number.isFinite(longitude) || Math.abs(longitude) > 180)
+      fail(`city line ${i + 1}: bad longitude`);
+    return {
+      id: toInt(c[0], `city line ${i + 1} id`),
+      name: c[1] ?? '',
+      asciiName: c[2] ?? '',
+      arabicNames: (c[3] ?? '').split(',').filter((n) => ARABIC_SCRIPT.test(n)),
+      countryCode: c[8] ?? '',
+      latitude,
+      longitude,
+      population: Number(c[14]) || 0,
+    };
+  });
+  if (cities.length < 20000) fail(`cities15000.txt: only ${cities.length} cities`);
+  return cities;
+}
+
+function parseCountries(bytes: Uint8Array): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const line of decodeUtf8(bytes, 'countryInfo.txt').split('\n')) {
+    if (line.startsWith('#') || line.trim().length === 0) continue;
+    const c = line.split('\t');
+    if (c[0] && c[4]) map.set(c[0], c[4]);
+  }
+  if (map.size < 200) fail(`countryInfo.txt: only ${map.size} countries`);
+  return map;
+}
+
+/** Lowercase ASCII key for prefix search ("new york" -> "new york"). */
+function searchKey(s: string): string {
+  return s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+}
 
 async function main(): Promise<void> {
   const lock =
@@ -381,6 +458,10 @@ async function main(): Promise<void> {
     const file = path.join(SOURCES_DIR, src.id, lock[src.id]?.file ?? '');
     translations.set(src.id, readTranslation(file, src));
   }
+  const cities = parseCities(await readVerified(sourceById('geonames-cities15000', 'file'), lock));
+  const countries = parseCountries(
+    await readVerified(sourceById('geonames-countryinfo', 'file'), lock),
+  );
   console.log('  all checksums OK');
 
   console.log('Cross-checking structure...');
@@ -524,6 +605,27 @@ async function main(): Promise<void> {
         insTranslation.run(src.language, r.id, r.text, r.footnotes);
       }
     }
+
+    const insCity = db.prepare(
+      `INSERT INTO cities (id, name, ascii_name, search_key, arabic_search, country_code, country_name,
+         latitude, longitude, population) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    );
+    for (const c of cities) {
+      const arabic = [...new Set(c.arabicNames.map((n) => normalizeArabic(n)))].join('|');
+      insCity.run(
+        c.id,
+        c.name,
+        c.asciiName,
+        searchKey(c.asciiName || c.name),
+        arabic.length > 0 ? arabic : null,
+        c.countryCode,
+        countries.get(c.countryCode) ?? c.countryCode,
+        c.latitude,
+        c.longitude,
+        c.population,
+      );
+    }
+    console.log(`  ${cities.length} cities`);
 
     db.exec('COMMIT');
     db.exec("INSERT INTO ayahs_search(ayahs_search) VALUES ('optimize')");

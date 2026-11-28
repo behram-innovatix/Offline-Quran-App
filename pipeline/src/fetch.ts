@@ -2,12 +2,16 @@
  * Stage 1: download every source, save its license page and metadata, and
  * verify SHA-256 checksums against pipeline/sources.lock.json.
  *
- *   npm run pipeline:fetch              verify against the lock file (normal run)
- *   npm run pipeline:fetch -- --lock    first run, or after a reviewed upstream update:
- *                                       record the checksums in the lock file
+ *   npm run pipeline:fetch               verify against the lock file (normal run). Local
+ *                                        copies that still match the lock are reused.
+ *   npm run pipeline:fetch -- --lock     record checksums for new sources (or after a
+ *                                        reviewed upstream update)
+ *   npm run pipeline:fetch -- --refresh  ignore local copies and download everything again
  *
  * Any failure stops the pipeline. Nothing is ever substituted.
  */
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import {
@@ -61,9 +65,23 @@ async function resolveQuranEnc(
   return { url: entry.database_uncompressed_url, listEntry: entry };
 }
 
+/** Returns the local copy if it exists and still matches the locked checksum. */
+async function verifiedLocalCopy(
+  src: Source,
+  locked: LockEntry | undefined,
+): Promise<Uint8Array | undefined> {
+  if (!locked) return undefined;
+  const file = path.join(SOURCES_DIR, src.id, locked.file);
+  if (!existsSync(file)) return undefined;
+  const bytes = new Uint8Array(await readFile(file));
+  return sha256(bytes) === locked.sha256 ? bytes : undefined;
+}
+
 async function fetchOne(
   src: Source,
   quranEncList: QuranEncListEntry[],
+  locked: LockEntry | undefined,
+  refresh: boolean,
 ): Promise<{ id: string; entry: LockEntry }> {
   const dir = path.join(SOURCES_DIR, src.id);
   let url: string;
@@ -74,10 +92,18 @@ async function fetchOne(
     url = src.url;
     fileName = src.fileName;
   } else {
+    // Always checks the live version, even when a local copy exists.
     const resolved = await resolveQuranEnc(src, quranEncList);
     url = resolved.url;
     fileName = `${src.key}.sqlite`;
     extraMeta = { quranEncListEntry: resolved.listEntry };
+  }
+
+  // Some sources (GeoNames) are regenerated daily upstream; a verified local snapshot is reused.
+  const local = refresh ? undefined : await verifiedLocalCopy(src, locked);
+  if (local && locked && locked.version === src.version) {
+    console.log(`  verified local copy of ${src.id}: ${locked.file} sha256=${locked.sha256}`);
+    return { id: src.id, entry: locked };
   }
 
   const bytes = await download(url);
@@ -112,7 +138,9 @@ async function fetchOne(
 
 async function main(): Promise<void> {
   const writeLock = process.argv.includes('--lock');
+  const refresh = process.argv.includes('--refresh');
   console.log('Fetching content sources...');
+  const existingLock = (await readJsonIfExists<LockFile>(LOCK_FILE)) ?? {};
 
   const needsQuranEnc = SOURCES.some((s) => s.kind === 'quranenc-translation');
   const quranEncList = needsQuranEnc
@@ -125,7 +153,7 @@ async function main(): Promise<void> {
 
   const results: { id: string; entry: LockEntry }[] = [];
   for (const src of SOURCES) {
-    results.push(await fetchOne(src, quranEncList));
+    results.push(await fetchOne(src, quranEncList, existingLock[src.id], refresh));
   }
 
   const current: LockFile = Object.fromEntries(results.map((r) => [r.id, r.entry]));
