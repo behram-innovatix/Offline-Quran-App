@@ -42,13 +42,13 @@ A free, ad-free, fully offline Quran app for Android, published on Google Play. 
 
 - Expo (latest stable SDK) + TypeScript (strict mode) + Expo Router, with expo-dev-client (development builds).
 - expo-sqlite with FTS5 full-text search: Quran text, translations, bookmarks, notes, search.
-- react-native-mmkv: settings and last-read position.
+- react-native-mmkv v4 (+ react-native-nitro-modules): settings and last-read position. The API is `createMMKV()` (not `new MMKV()`), and it mocks itself automatically under Jest.
 - zustand: app state.
-- @shopify/flash-list: long ayah lists.
-- react-native-track-player: audio (background play, lock-screen controls, speed).
-- expo-file-system: resumable downloads into app-private storage, checksum-verified.
+- @shopify/flash-list v2: long ayah lists (no `estimatedItemSize` in v2).
+- **expo-audio**: audio (background play, lock-screen controls via `setActiveForLockScreen`, playlists, speed). _Replaced react-native-track-player: v5 is commercially licensed and v4 is stale._
+- expo-file-system: resumable downloads into app-private storage (`File.createDownloadTask`), checksum-verified.
 - expo-location: GPS and true heading for Qibla.
-- @notifee/react-native: exact-time adhan notifications.
+- **expo-notifications**: exact-time adhan notifications (`delivery: 'alarmClock'`, `SCHEDULE_EXACT_ALARM` asked for at runtime with an explanation). _Replaced @notifee/react-native, which is archived and unmaintained._
 - adhan: prayer times and Qibla.
 - i18next + react-i18next: interface text.
 - expo-font: KFGQPC font.
@@ -98,7 +98,15 @@ A free, ad-free, fully offline Quran app for Android, published on Google Play. 
   - Windows gotcha: in PowerShell, `npx expo install X "--" --dev` lost `--dev`, so devDependencies were moved with `npm install --save-dev`. Use `npm install --save-dev <pkg>@<version expo chose>` for dev tools.
   - `@parcel/watcher` install script is not approved under npm 11 `allowScripts`; it uses prebuilt binaries, so it is left unapproved.
 - [x] Step 4: folder structure created, with a README in each of `src/{db,audio,prayer,content,components,i18n,store,utils}` and `pipeline/` (2026-11-28).
-- [ ] Step 5: Expo modules and JS libraries installed (expo-sqlite, expo-file-system, expo-location, expo-dev-client, expo-build-properties, expo-localization, expo-network, zustand, adhan, i18next, react-i18next). Native third-party libraries and app.json are pending the user's decisions (see the research in the decisions log).
+- [x] Step 5: libraries installed and app.json configured (2026-11-28).
+  - App name "The Noble Quran"; package/bundle ID `com.innovatixsystems.quranoffline` (**permanent once uploaded to Play**); platforms android + ios (no web).
+  - Allowed: coarse/fine location, POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM, RECEIVE_BOOT_COMPLETED, FOREGROUND_SERVICE(+_MEDIA_PLAYBACK), WAKE_LOCK, INTERNET, ACCESS_NETWORK_STATE. The libraries also add MODIFY_AUDIO_SETTINGS and VIBRATE.
+  - Blocked: RECORD_AUDIO, background location, storage/media, camera, contacts, phone state, USE_EXACT_ALARM, AD_ID, and others. This was verified in the prebuild manifest.
+  - Release: cleartext off, R8 minify + shrinkResources on, allowBackup false. Debug/dev builds allow cleartext only for the Metro dev server.
+  - The KFGQPC font is embedded at build time with the expo-font plugin (font family `Hafs_20`). Push notifications are disabled (no Firebase).
+  - `npx expo-doctor`: 20/20 checks pass. expo-asset was added because expo-audio needs it.
+  - Never leave `android/` or `ios/` behind: run prebuild only to inspect, then delete. EAS generates them in the cloud.
+  - `react-native-web` and `react-dom` are still installed from the template (unused). They can be removed later.
 - [x] Step 6: content pipeline (2026-11-28).
   - `npm run pipeline:fetch` downloads all sources over HTTPS into `pipeline/sources/` (gitignored), saves license pages and `source.json`, and verifies SHA-256 against `pipeline/sources.lock.json` (committed). `-- --lock` re-records the checksums, but only after a human has reviewed the upstream change. QuranEnc versions are pinned in `pipeline/src/sources.ts`.
   - `npm run pipeline:build` re-verifies the checksums, cross-checks that 114 surahs and 6236 ayahs line up across all 6 sources, and writes `assets/content/quran.db` (~24 MB, committed), `assets/fonts/Hafs_20.ttf` (unchanged) and `assets/content/manifest.json`. It reads every stored text back and compares it with the source.
@@ -119,4 +127,7 @@ A free, ad-free, fully offline Quran app for Android, published on Google Play. 
 - 2026-11-28: Metadata source switched from QUL (login required) to **Tanzil quran-data.xml** (no login, CC BY 3.0). Check that its page breaks line up with KFGQPC v20 when the mushaf page view is built.
 - 2026-11-28: Added `expo-localization` (pick the interface language from the phone) and `expo-network` (detect offline before downloads).
 - 2026-11-28: The pipeline uses Node 24's built-in `node:sqlite` (SQLite 3.54.1, FTS5 enabled), so no native add-on is needed.
+- 2026-11-28: Audio library is **expo-audio** instead of react-native-track-player. v5 (`@rntp/player`) is commercially licensed and fails TS on RN 0.88; v4.1.2 is stale with open Android bugs.
+- 2026-11-28: Notifications library is **expo-notifications** instead of @notifee/react-native (archived; its README recommends expo-notifications). Use SCHEDULE_EXACT_ALARM (user-granted). Never use USE_EXACT_ALARM, which Play allows only for alarm/calendar apps.
+- 2026-11-28: Android package / iOS bundle ID `com.innovatixsystems.quranoffline`; display name "The Noble Quran".
 - 2026-11-28: No Android Studio needed; Android builds run on EAS (cloud).
