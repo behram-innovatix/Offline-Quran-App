@@ -171,7 +171,7 @@ function Quiz({ surahs }: { surahs: QuizSurah[] }) {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, gap: 12, paddingBottom: 40 },
+  content: { padding: 12, gap: 12, paddingBottom: 40 },
   progress: { height: 6, borderRadius: 3, overflow: 'hidden' },
   questionCard: { padding: 18, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, gap: 10 },
   question: { fontSize: 19, fontWeight: '700', lineHeight: 27 },

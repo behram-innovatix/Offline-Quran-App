@@ -26,6 +26,7 @@ A free, ad-free, fully offline Quran app for Android, published on Google Play. 
 - **Translations** (bundled; the official KFGQPC editions from QuranEnc.com via its API `https://quranenc.com/api/v1/translation/sura/{key}/{sura}`):
   - Urdu: Muhammad Ibrahim Junagarhi (key `urdu_junagarhi`), with footnotes
   - Hindi: Azizul Haq Al-Omari (key `hindi_omari`)
+  - English: Saheeh International, Noor International Center (key `english_saheeh`, v1.1.2), added 2026-11-28 at the user's request; default translation for new installs.
   - Bengali: Rowwad Translation Center (key `bengali_rwwad`, v1.1.4). _Changed from Abu Bakr Zakaria (`bengali_zakaria`): QuranEnc dropped it from the developer API and it has no downloadable, versioned edition (see decisions log)._
   - QuranEnc terms: no edits, keep footnotes, credit the source and show the version number.
 - **Recitations:** KFGQPC recordings, Hafs, one file per surah: **Ali Al-Hudhaifi and Muhammad Ayyub only** (decided 2026-11-28). The official KFGQPC audio hosts are offline (the qurancomplex.gov.sa audio section says "coming soon"). Files come from the mp3quran.net mirrors that carry the ID3 tag "Reserved For KFGQPC": `cdn.mp3quran.net/audio/ali-hudhaifi/r1/NNN.mp3` and `.../muhammad-ayyub/r2/NNN.mp3`. License: KFGQPC's free-use statement for apps (archived 2025 at web.archive.org/web/20250730/https://qurancomplex.gov.sa/en/sounds/). **Basfar was dropped**: there is no official source, no KFGQPC-traceable copy and no license. Re-add if KFGQPC restores its audio. Ayah start/end timings will be generated in-house with forced alignment later.
@@ -168,6 +169,14 @@ The user asked not to be asked for permission: implement directly.
 - Home: greeting + Hijri/Gregorian pills, half-width Next prayer / Continue tiles, `QuickActions` (content-sized pills), `DailyQuestion` (one seeded question per day, answer saved in MMKV), ayah of the day, recently read chips.
 - Quran list rows are raised rounded cards. Settings sections use `Card`.
 - If `expo lint` reports a stale parse error, delete `.expo/cache/eslint`.
+
+## Session 6 (2026-11-28)
+
+- **English translation** added through the pipeline (`english_saheeh` v1.1.2, 1,613 footnotes; aligned and locked like the others). `TRANSLATION_IDS` = en, ur, hi, bn.
+- **Search follows the typed script** (`detectScript` / `translationEditionsFor` in `src/db/search.ts`): Latin → English translation; Arabic → FTS on the Quran text + Urdu translation; Devanagari → Hindi; Bengali → Bengali. Matches in translations are highlighted (`splitMatches`).
+- **Ayah action row:** a reference chip plus note and bookmark buttons on every ayah. A bookmarked ayah shows a filled accent button and a 4 px accent left stripe. Long-press still opens the sheet.
+- **Layout:** page padding is 12. Horizontal scrollers on Home bleed edge to edge (`bleed` margin −12, rows padded 12) so pills are not clipped. Home order: quick actions → greeting → prayer/continue tiles → recently read → today's question → ayah of the day. Tile text shrinks to fit on one line.
+- **Jest:** `jest.setup.ts` has a small Reanimated stand-in (the official mocks crash on `setCSSEventHandler`). Extend it if more Reanimated APIs are used.
 
 - **Known gaps / next:** ayah-level audio sync (forced alignment), mushaf page view, custom adhan sound, app icon/splash, a Hijri date, iOS testing. On Windows the Write tool stores `\uXXXX` escapes in regexes as literal characters; this works the same but is harder to read.
 

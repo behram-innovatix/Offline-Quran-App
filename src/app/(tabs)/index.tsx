@@ -32,6 +32,9 @@ export default function HomeScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <View style={styles.bleed}>
+        <QuickActions />
+      </View>
       <Animated.View entering={FadeInDown.springify().damping(18)} style={styles.greetingBlock}>
         <Text style={[styles.greeting, { color: colors.text }]}>{t('greeting')}</Text>
         <View style={styles.pills}>
@@ -60,10 +63,11 @@ export default function HomeScreen() {
         <ContinueTile />
       </View>
 
-      <QuickActions />
+      <View style={styles.bleed}>
+        <ReadingHistory layout="row" limit={10} />
+      </View>
       <DailyQuestion index={3} />
       <AyahOfTheDayCard />
-      <ReadingHistory layout="row" limit={10} />
     </ScrollView>
   );
 }
@@ -87,11 +91,25 @@ function NextPrayerTile() {
       >
         <View style={styles.tileHead}>
           <Icon name="prayer" color={colors.accentText} size={18} />
-          <Text style={[styles.tileLabel, { color: colors.accentText }]}>{t('nextPrayer')}</Text>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            style={[styles.tileLabel, { color: colors.accentText }]}
+          >
+            {t('nextPrayer')}
+          </Text>
         </View>
         {next ? (
           <>
-            <Text style={[styles.tileBig, { color: colors.accentText }]}>{t(next.prayer)}</Text>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+              style={[styles.tileBig, { color: colors.accentText }]}
+            >
+              {t(next.prayer)}
+            </Text>
             <Text style={[styles.tileValue, { color: colors.accentText }]}>
               {formatTime(next.time, i18n.language)}
             </Text>
@@ -137,14 +155,28 @@ function ContinueTile() {
       >
         <View style={styles.tileHead}>
           <Icon name="quran" color={colors.accent} size={18} />
-          <Text style={[styles.tileLabel, { color: colors.accent }]}>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            style={[styles.tileLabel, { color: colors.accent }]}
+          >
             {lastRead ? t('continueReading') : t('startReading')}
           </Text>
         </View>
-        <Text numberOfLines={1} style={[styles.tileBig, { color: colors.text }]}>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+          style={[styles.tileBig, { color: colors.text }]}
+        >
           {s ? s.nameTransliterated : t('quran')}
         </Text>
-        {s ? <Text style={[styles.arabicName, { color: colors.text }]}>{s.nameArabic}</Text> : null}
+        {s ? (
+          <Text numberOfLines={1} style={[styles.arabicName, { color: colors.text }]}>
+            {s.nameArabic}
+          </Text>
+        ) : null}
         {lastRead ? (
           <Text style={{ color: colors.textMuted, fontSize: 12 }}>
             {t('surahAyah', { surah: lastRead.surah, ayah: lastRead.ayah })}
@@ -192,20 +224,31 @@ function AyahOfTheDayCard() {
   );
 }
 
+const PAD = 12;
+
 const styles = StyleSheet.create({
-  content: { padding: 16, gap: 18, paddingBottom: 32 },
+  content: { paddingHorizontal: PAD, paddingTop: 8, gap: 16, paddingBottom: 32 },
+  /** Horizontal scrollers run edge to edge so nothing is cut off by the page padding. */
+  bleed: { marginHorizontal: -PAD },
   greetingBlock: { gap: 10 },
   greeting: { fontSize: 28, fontWeight: '800', letterSpacing: -0.3 },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
   tiles: { flexDirection: 'row', gap: 12 },
   tileWrap: { flex: 1 },
-  tile: { flex: 1, borderRadius: 22, padding: 16, gap: 4, minHeight: 150 },
+  tile: {
+    flex: 1,
+    borderRadius: 22,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    gap: 3,
+    minHeight: 140,
+  },
   tileHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
-  tileLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 0.5, textTransform: 'uppercase' },
-  tileBig: { fontSize: 22, fontWeight: '800' },
-  tileValue: { fontSize: 20, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  arabicName: { fontSize: 18, writingDirection: 'rtl', textAlign: 'left' },
+  tileLabel: { flex: 1, fontSize: 12, fontWeight: '700' },
+  tileBig: { fontSize: 18, fontWeight: '800' },
+  tileValue: { fontSize: 18, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  arabicName: { fontSize: 16, writingDirection: 'rtl', textAlign: 'left' },
   arabic: { fontSize: 26, lineHeight: 50, writingDirection: 'rtl', textAlign: 'right' },
   refPill: {
     alignSelf: 'flex-start',

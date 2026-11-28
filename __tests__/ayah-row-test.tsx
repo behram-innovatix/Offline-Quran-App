@@ -32,6 +32,29 @@ describe('AyahRow', () => {
     expect(screen.getByText('FOOTNOTE_PLACEHOLDER')).toBeOnTheScreen();
   });
 
+  it('shows a bookmark button that toggles and reflects the bookmarked state', async () => {
+    const onToggle = jest.fn();
+    const { rerender } = await render(
+      <AyahRow ayah={ayah} edition="en" arabicFontSize={30} onToggleBookmark={onToggle} />,
+    );
+    const button = screen.getByTestId('bookmark-2-1');
+    expect(button).not.toBeSelected();
+    await fireEvent.press(button);
+    expect(onToggle).toHaveBeenCalledWith(ayah);
+
+    await rerender(
+      <AyahRow
+        ayah={ayah}
+        edition="en"
+        arabicFontSize={30}
+        bookmarked
+        onToggleBookmark={onToggle}
+      />,
+    );
+    expect(screen.getByTestId('bookmark-2-1')).toBeSelected();
+    expect(screen.getByLabelText('Remove bookmark')).toBeOnTheScreen();
+  });
+
   it('shows no translation line when translations are off', async () => {
     await render(
       <AyahRow

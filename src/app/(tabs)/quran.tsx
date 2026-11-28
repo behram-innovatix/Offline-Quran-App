@@ -31,7 +31,7 @@ export default function SurahListScreen() {
       keyExtractor={(s) => String(s.number)}
       ListHeaderComponent={
         <>
-          <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
+          <View style={{ paddingTop: 8 }}>
             <ReadingHistory layout="row" limit={10} />
           </View>
           {lastRead && lastReadSurah ? (

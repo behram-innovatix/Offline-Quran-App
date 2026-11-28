@@ -75,7 +75,7 @@ type PersistedSettings = Pick<
 >;
 
 export const DEFAULT_SETTINGS: PersistedSettings = {
-  translation: 'ur',
+  translation: 'en',
   interfaceLanguage: null,
   arabicFontSize: 'medium',
   lastRead: null,

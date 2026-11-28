@@ -82,7 +82,7 @@ export default function LearnScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, gap: 14 },
+  content: { padding: 12, gap: 14 },
   intro: { fontSize: 16, lineHeight: 24 },
   statsRow: { flexDirection: 'row', gap: 10 },
   stat: {

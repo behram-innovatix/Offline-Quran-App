@@ -34,7 +34,7 @@ export interface QuranEncTranslationSource {
   id: string;
   /** QuranEnc translation key, e.g. urdu_junagarhi */
   key: string;
-  language: 'ur' | 'hi' | 'bn';
+  language: 'en' | 'ur' | 'hi' | 'bn';
   title: string;
   translator: string;
   /** Pinned version; the fetch stops if QuranEnc reports a different one. */
@@ -131,6 +131,17 @@ export const SOURCES: readonly Source[] = [
     version: 'daily export (snapshot pinned by checksum)',
     license: GEONAMES_LICENSE,
     licensePageUrl: 'https://download.geonames.org/export/dump/readme.txt',
+  },
+  {
+    kind: 'quranenc-translation',
+    id: 'quranenc-english-saheeh',
+    key: 'english_saheeh',
+    language: 'en',
+    title: 'English Translation - Noor International Center (Saheeh International)',
+    translator: 'Saheeh International, Noor International Center',
+    version: '1.1.2',
+    license: QURANENC_LICENSE,
+    licensePageUrl: 'https://quranenc.com/en/browse/english_saheeh',
   },
   {
     kind: 'quranenc-translation',

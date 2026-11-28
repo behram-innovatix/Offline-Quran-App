@@ -52,7 +52,7 @@ export function QuickActions() {
 }
 
 const styles = StyleSheet.create({
-  row: { gap: 10, paddingVertical: 4, paddingHorizontal: 2 },
+  row: { gap: 10, paddingVertical: 6, paddingHorizontal: 12 },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',

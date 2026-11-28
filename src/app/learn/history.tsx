@@ -64,7 +64,7 @@ export default function HistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, paddingBottom: 40 },
+  content: { padding: 12, paddingBottom: 40 },
   intro: { lineHeight: 22, marginBottom: 12 },
   item: { flexDirection: 'row', gap: 12 },
   rail: { width: 30, alignItems: 'center' },

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "files": {
     "assets/content/quran.db": {
-      "sha256": "03350c5fdf18b5deeef9f508714f98b075a22398e681608701c0a52a11225e2d",
-      "bytes": 29954048
+      "sha256": "faca0ed5ab5398bd7c010f2a119b1366e6b7c6ccf7732a32683393c7ea4eb3d2",
+      "bytes": 31297536
     },
     "assets/fonts/Hafs_20.ttf": {
       "sha256": "27a0727ef2f644da13b5b254befb85a7f3539d095a94caaceea2079cf5d7be5a",
@@ -30,6 +30,10 @@
     "geonames-countryinfo": {
       "version": "daily export (snapshot pinned by checksum)",
       "sha256": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04"
+    },
+    "quranenc-english-saheeh": {
+      "version": "1.1.2",
+      "sha256": "8e3feedb9b6735d60355c53aef9ebc4b86a8b995d118c0387e7e1bd93b67eddb"
     },
     "quranenc-urdu-junagarhi": {
       "version": "1.1.3",

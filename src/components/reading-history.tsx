@@ -106,8 +106,13 @@ export function ReadingHistory({ layout, limit }: { layout: 'list' | 'row'; limi
 
 const styles = StyleSheet.create({
   rowWrap: { gap: 8 },
-  rowTitle: { fontSize: 13, fontWeight: '600', textTransform: 'uppercase' },
-  row: { gap: 10, paddingVertical: 6, paddingHorizontal: 2 },
+  rowTitle: {
+    paddingHorizontal: 12,
+    fontSize: 13,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+  },
+  row: { gap: 10, paddingVertical: 6, paddingHorizontal: 12 },
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 10,

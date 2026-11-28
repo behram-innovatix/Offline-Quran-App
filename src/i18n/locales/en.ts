@@ -120,8 +120,9 @@ export const en = {
     'The compass needs location permission to find true north. Your location stays on this phone.',
   // Search
   search: 'Search',
-  searchPlaceholder: 'Search in Arabic or in the translation',
-  searchHint: 'Type at least 2 letters.',
+  searchPlaceholder: 'Search in English or Arabic',
+  searchHint:
+    'Type English words to search the English translation, or Arabic to search the Quran text. Hindi, Bengali and Urdu also work.',
   noResults: 'No results.',
   resultsCount: '{{count}} results',
   resultsLimited: 'Showing the first {{count}} results.',

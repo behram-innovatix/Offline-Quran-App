@@ -197,7 +197,7 @@ function CalculationSettings() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, gap: 16 },
+  content: { padding: 12, gap: 16 },
   timeRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

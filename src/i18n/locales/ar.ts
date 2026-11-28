@@ -110,8 +110,9 @@ export const ar: Record<TranslationKeys, string> = {
   compassPermission:
     'تحتاج البوصلة إلى إذن الموقع لتحديد الشمال الحقيقي. يبقى موقعك على هذا الهاتف.',
   search: 'بحث',
-  searchPlaceholder: 'ابحث بالعربية أو في الترجمة',
-  searchHint: 'اكتب حرفين على الأقل.',
+  searchPlaceholder: 'ابحث بالعربية أو بالإنجليزية',
+  searchHint:
+    'اكتب بالعربية للبحث في نص القرآن، أو بالإنجليزية للبحث في الترجمة الإنجليزية. ويعمل البحث أيضًا بالأردية والهندية والبنغالية.',
   noResults: 'لا توجد نتائج.',
   resultsCount: 'عدد النتائج: {{count}}',
   resultsLimited: 'تُعرض أول {{count}} نتيجة.',

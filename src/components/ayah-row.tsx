@@ -8,6 +8,7 @@ import { TRANSLATION_DIRECTION } from '@/content/translations';
 import type { AyahWithTranslation, TranslationId } from '@/content/types';
 
 import { Icon } from './icon';
+import { PressableScale } from './pressable-scale';
 import { QURAN_FONT_FAMILY, useThemeColors } from './theme';
 
 interface Props {
@@ -19,6 +20,10 @@ interface Props {
   hasNote?: boolean;
   /** Long-press opens the ayah actions (bookmark, note). */
   onLongPress?: (ayah: AyahWithTranslation) => void;
+  /** Tapping the bookmark icon. */
+  onToggleBookmark?: (ayah: AyahWithTranslation) => void;
+  /** Tapping the note icon. */
+  onOpenNote?: (ayah: AyahWithTranslation) => void;
 }
 
 /**
@@ -65,6 +70,8 @@ export function AyahRow({
   bookmarked = false,
   hasNote = false,
   onLongPress,
+  onToggleBookmark,
+  onOpenNote,
 }: Props) {
   const { t } = useTranslation();
   const colors = useThemeColors();
@@ -85,17 +92,54 @@ export function AyahRow({
       }
       style={[
         styles.container,
-        { borderBottomColor: colors.border },
+        {
+          borderBottomColor: colors.border,
+          borderLeftColor: bookmarked ? colors.accent : 'transparent',
+        },
         isReciting && { backgroundColor: colors.recitingAyah },
       ]}
       testID={`ayah-${ayah.surah}-${ayah.ayah}`}
     >
-      {bookmarked || hasNote ? (
-        <View style={styles.markers}>
-          {bookmarked ? <Icon name="bookmark" color={colors.accent} size={16} /> : null}
-          {hasNote ? <Icon name="note" color={colors.accent} size={16} /> : null}
+      <View style={styles.actions}>
+        <View style={[styles.refChip, { backgroundColor: colors.chip }]}>
+          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 12 }}>
+            {ayah.surah}:{ayah.ayah}
+          </Text>
         </View>
-      ) : null}
+        <View style={styles.actionButtons}>
+          {onOpenNote ? (
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel={hasNote ? t('editNote') : t('addNote')}
+              hitSlop={8}
+              scaleTo={0.85}
+              onPress={() => onOpenNote(ayah)}
+              style={[styles.iconButton, hasNote && { backgroundColor: colors.chip }]}
+              testID={`note-${ayah.surah}-${ayah.ayah}`}
+            >
+              <Icon name="note" color={hasNote ? colors.accent : colors.textMuted} size={18} />
+            </PressableScale>
+          ) : null}
+          {onToggleBookmark ? (
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel={bookmarked ? t('removeBookmark') : t('addBookmark')}
+              accessibilityState={{ selected: bookmarked }}
+              hitSlop={8}
+              scaleTo={0.85}
+              onPress={() => onToggleBookmark(ayah)}
+              style={[styles.iconButton, bookmarked && { backgroundColor: colors.accent }]}
+              testID={`bookmark-${ayah.surah}-${ayah.ayah}`}
+            >
+              <Icon
+                name="bookmark"
+                color={bookmarked ? colors.accentText : colors.textMuted}
+                size={18}
+              />
+            </PressableScale>
+          ) : null}
+        </View>
+      </View>
       <Text
         style={[
           styles.arabic,
@@ -168,12 +212,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
+    borderLeftWidth: 4,
   },
   arabic: {
     writingDirection: 'rtl',
     textAlign: 'right',
   },
-  markers: { flexDirection: 'row', gap: 6, marginBottom: 4 },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  actionButtons: { flexDirection: 'row', gap: 6 },
+  refChip: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999 },
+  iconButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   meta: {
     fontSize: 12,
     marginTop: 4,

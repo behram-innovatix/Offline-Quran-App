@@ -124,7 +124,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, gap: 16 },
+  content: { padding: 12, gap: 16 },
   section: {
     padding: 16,
     borderRadius: 14,

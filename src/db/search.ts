@@ -15,6 +15,9 @@ export interface SearchResult {
   surahName: string;
   textUthmani: string;
   translation: string | null;
+  /** Translation shown with the result (the matched one, or the reader's choice). */
+  translationEdition: TranslationId | null;
+  matchedInTranslation: boolean;
 }
 
 /**
@@ -44,59 +47,126 @@ interface Row {
   translation: string | null;
 }
 
+export type QueryScript = 'arabic' | 'latin' | 'devanagari' | 'bengali' | 'other';
+
+/** Which writing system the user typed in. */
+export function detectScript(input: string): QueryScript {
+  if (/[؀-ۿ]/.test(input)) return 'arabic';
+  if (/[ऀ-ॿ]/.test(input)) return 'devanagari';
+  if (/[ঀ-৿]/.test(input)) return 'bengali';
+  if (/[A-Za-z]/.test(input)) return 'latin';
+  return 'other';
+}
+
 /**
- * Arabic queries use the FTS5 index (diacritic- and alef/hamza-insensitive).
- * Other text is searched in the selected translation.
+ * Translations to search for a query, by the script it is typed in:
+ * Latin → English, Arabic script → Urdu (Arabic Quran text is searched separately),
+ * Devanagari → Hindi, Bengali → Bengali.
+ */
+export function translationEditionsFor(script: QueryScript): TranslationId[] {
+  switch (script) {
+    case 'latin':
+      return ['en'];
+    case 'arabic':
+      return ['ur'];
+    case 'devanagari':
+      return ['hi'];
+    case 'bengali':
+      return ['bn'];
+    default:
+      return [];
+  }
+}
+
+const SELECT = `SELECT a.id, a.surah, a.ayah, s.name_transliterated, a.text_uthmani, t.text AS translation`;
+
+/**
+ * Searches the Quran in the language the user types:
+ * - Arabic: the Quran text through the FTS5 index (diacritic- and alef/hamza-insensitive),
+ *   plus the Urdu translation (same script);
+ * - English (Latin letters): the English translation;
+ * - Hindi / Bengali: that translation.
+ * `displayEdition` is the translation shown under Arabic-text matches.
  */
 export async function searchQuran(
   db: SQLiteDatabase,
   input: string,
-  edition: TranslationId | null,
+  displayEdition: TranslationId | null,
 ): Promise<SearchResult[]> {
   const query = input.trim();
   if (query.length < 2) return [];
-  let rows: Row[];
-  if (isArabicQuery(query)) {
+  const script = detectScript(query);
+  const results: SearchResult[] = [];
+  const seen = new Set<number>();
+  const add = (rows: Row[], matchedEdition: TranslationId | null) => {
+    for (const r of rows) {
+      if (seen.has(r.id) || results.length >= SEARCH_LIMIT) continue;
+      seen.add(r.id);
+      results.push({
+        id: r.id,
+        surah: r.surah,
+        ayah: r.ayah,
+        surahName: r.name_transliterated,
+        textUthmani: r.text_uthmani,
+        translation: r.translation,
+        translationEdition: matchedEdition ?? displayEdition,
+        matchedInTranslation: matchedEdition !== null,
+      });
+    }
+  };
+
+  if (script === 'arabic') {
     const fts = buildArabicFtsQuery(query);
-    if (!fts) return [];
-    rows = await db.getAllAsync<Row>(
-      `SELECT a.id, a.surah, a.ayah, s.name_transliterated, a.text_uthmani, t.text AS translation
-         FROM ayahs_search f
-         JOIN ayahs a ON a.id = f.rowid
-         JOIN surahs s ON s.number = a.surah
-         LEFT JOIN translations t ON t.ayah_id = a.id AND t.edition_id = ?
-        WHERE ayahs_search MATCH ?
-        ORDER BY a.id
-        LIMIT ?`,
+    if (fts) {
+      add(
+        await db.getAllAsync<Row>(
+          `${SELECT} FROM ayahs_search f
+             JOIN ayahs a ON a.id = f.rowid
+             JOIN surahs s ON s.number = a.surah
+             LEFT JOIN translations t ON t.ayah_id = a.id AND t.edition_id = ?
+            WHERE ayahs_search MATCH ? ORDER BY a.id LIMIT ?`,
+          displayEdition,
+          fts,
+          SEARCH_LIMIT,
+        ),
+        null,
+      );
+    }
+  }
+  for (const edition of translationEditionsFor(script)) {
+    add(
+      await db.getAllAsync<Row>(
+        `${SELECT} FROM translations t
+           JOIN ayahs a ON a.id = t.ayah_id
+           JOIN surahs s ON s.number = a.surah
+          WHERE t.edition_id = ? AND t.text LIKE ? ESCAPE '\\'
+          ORDER BY a.id LIMIT ?`,
+        edition,
+        `%${escapeLike(query)}%`,
+        SEARCH_LIMIT,
+      ),
       edition,
-      fts,
-      SEARCH_LIMIT,
-    );
-  } else {
-    if (!edition) return [];
-    rows = await db.getAllAsync<Row>(
-      `SELECT a.id, a.surah, a.ayah, s.name_transliterated, a.text_uthmani, t.text AS translation
-         FROM translations t
-         JOIN ayahs a ON a.id = t.ayah_id
-         JOIN surahs s ON s.number = a.surah
-        WHERE t.edition_id = ? AND t.text LIKE ? ESCAPE '\\'
-        ORDER BY a.id
-        LIMIT ?`,
-      edition,
-      `%${escapeLike(query)}%`,
-      SEARCH_LIMIT,
     );
   }
-  return rows.map((r) => ({
-    id: r.id,
-    surah: r.surah,
-    ayah: r.ayah,
-    surahName: r.name_transliterated,
-    textUthmani: r.text_uthmani,
-    translation: r.translation,
-  }));
+  return results;
 }
 
+/** Splits text around case-insensitive matches of `query`, for highlighting. */
+export function splitMatches(text: string, query: string): { text: string; match: boolean }[] {
+  const q = query.trim();
+  if (q.length === 0) return [{ text, match: false }];
+  const lower = text.toLowerCase();
+  const needle = q.toLowerCase();
+  const parts: { text: string; match: boolean }[] = [];
+  let from = 0;
+  for (let i = lower.indexOf(needle); i !== -1; i = lower.indexOf(needle, i + needle.length)) {
+    if (i > from) parts.push({ text: text.slice(from, i), match: false });
+    parts.push({ text: text.slice(i, i + needle.length), match: true });
+    from = i + needle.length;
+  }
+  if (from < text.length) parts.push({ text: text.slice(from), match: false });
+  return parts;
+}
 /** A different ayah every day, the same for everyone on that date. */
 export function ayahOfTheDayId(date: Date, totalAyahs = 6236): number {
   const dayNumber = Math.floor(

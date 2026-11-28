@@ -43,7 +43,7 @@ export interface TranslationEdition {
   version: string;
 }
 
-export const TRANSLATION_IDS = ['ur', 'hi', 'bn'] as const;
+export const TRANSLATION_IDS = ['en', 'ur', 'hi', 'bn'] as const;
 export type TranslationId = (typeof TRANSLATION_IDS)[number];
 export type TranslationChoice = TranslationId | 'off';
 

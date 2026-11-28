@@ -34,6 +34,13 @@
     "bytes": 32112,
     "version": "daily export (snapshot pinned by checksum)"
   },
+  "quranenc-english-saheeh": {
+    "url": "https://quranenc.com/downloads/sqlite/english_saheeh.sqlite",
+    "file": "english_saheeh.sqlite",
+    "sha256": "8e3feedb9b6735d60355c53aef9ebc4b86a8b995d118c0387e7e1bd93b67eddb",
+    "bytes": 1245184,
+    "version": "1.1.2"
+  },
   "quranenc-urdu-junagarhi": {
     "url": "https://quranenc.com/downloads/sqlite/urdu_junagarhi.sqlite",
     "file": "urdu_junagarhi.sqlite",

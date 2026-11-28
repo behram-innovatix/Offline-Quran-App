@@ -49,6 +49,7 @@ function Reader({ surah, startAyah }: { surah: Surah; startAyah: number | null }
   const setLastRead = useSettings((s) => s.setLastRead);
   const bookmarks = useUserData((s) => s.bookmarks);
   const notes = useUserData((s) => s.notes);
+  const toggleBookmark = useUserData((s) => s.toggleBookmark);
   const [selected, setSelected] = useState<AyahWithTranslation | null>(null);
   const edition: TranslationId | null = translation === 'off' ? null : translation;
   const listRef = useRef<FlashListRef<AyahWithTranslation>>(null);
@@ -155,6 +156,10 @@ function Reader({ surah, startAyah }: { surah: Surah; startAyah: number | null }
             bookmarked={bookmarks.has(item.id)}
             hasNote={notes.has(item.id)}
             onLongPress={setSelected}
+            onOpenNote={setSelected}
+            onToggleBookmark={(a) =>
+              void toggleBookmark({ ayahId: a.id, surah: a.surah, ayah: a.ayah })
+            }
           />
         )}
       />

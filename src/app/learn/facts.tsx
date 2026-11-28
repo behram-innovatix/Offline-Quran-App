@@ -298,7 +298,7 @@ function RevelationOrder() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, gap: 16, paddingBottom: 40 },
+  content: { padding: 12, gap: 16, paddingBottom: 40 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tile: {
     flexBasis: '31%',

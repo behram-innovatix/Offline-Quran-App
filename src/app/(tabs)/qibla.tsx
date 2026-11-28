@@ -144,7 +144,7 @@ export default function QiblaScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, gap: 16, alignItems: 'stretch' },
+  content: { padding: 12, gap: 16, alignItems: 'stretch' },
   bearing: { fontSize: 18, fontWeight: '600', textAlign: 'center' },
   dialWrap: { alignItems: 'center', justifyContent: 'center', paddingTop: 18 },
   pointer: {
