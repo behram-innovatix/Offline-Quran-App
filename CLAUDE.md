@@ -95,7 +95,8 @@ A free, ad-free, fully offline Quran app for Android, published on Google Play. 
   - npm scripts: `lint`, `format`, `format:check`, `typecheck`, `test`, `test:watch`, `check` (lint + typecheck + test).
   - Windows gotcha: in PowerShell, `npx expo install X "--" --dev` lost `--dev`, so devDependencies were moved with `npm install --save-dev`. Use `npm install --save-dev <pkg>@<version expo chose>` for dev tools.
   - `@parcel/watcher` install script is not approved under npm 11 `allowScripts`; it uses prebuilt binaries, so it is left unapproved.
-- [ ] Step 4 onward
+- [x] Step 4: folder structure created, with a README in each of `src/{db,audio,prayer,content,components,i18n,store,utils}` and `pipeline/` (2026-11-28).
+- [ ] Step 5 onward
 
 ## Decisions log
 
