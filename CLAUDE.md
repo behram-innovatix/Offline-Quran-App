@@ -113,6 +113,16 @@ A free, ad-free, fully offline Quran app for Android, published on Google Play. 
   - DB tables: `meta`, `sources` (license, terms, Tanzil notice verbatim, sha256), `surahs`, `ayahs` (text_uthmani = KFGQPC, text_simple = Tanzil, page/juz/hizb_quarter/manzil/ruku/sajda), `translation_editions` (id = `ur`/`hi`/`bn`), `translations` (text + footnotes), `ayahs_search` (FTS5 over `normalizeArabic(text_simple)`, rowid = ayah id).
   - All three translations have footnotes (ur 4813, hi 2036, bn 1219 ayahs).
   - Search normalization lives in `src/utils/arabic-normalize.ts` and is shared by the app and the pipeline (tested).
+- [x] Step 7: first screens (2026-11-28).
+  - `src/app/_layout.tsx`: `SQLiteProvider` copies the bundled DB under a checksum-based name (`CONTENT_DB_NAME` in `src/db/content-db.ts`), so new content replaces the old copy. It also applies the interface language and the RTL/LTR `direction` on the root View.
+  - `src/app/index.tsx`: surah list (FlashList) plus a "Continue reading" card.
+  - `src/app/surah/[number].tsx`: reader. KFGQPC text in font `Hafs_20`; the ayah number marker (Arabic-Indic digits from the ayah column, since the source text has no numbers) is rendered separately. Translation line with footnotes on tap (`useRecyclingState`); the translation picker is in the header. Last-read = first ≥50%-visible ayah, and `?ayah=` reopens there.
+  - `src/app/settings.tsx`: translation, interface language (phone/English/Arabic), Arabic text size, link to Credits.
+  - State: `src/store/settings-store.ts` (zustand + MMKV persist, sanitized on load). i18n: `src/i18n` (en/ar, `createInstance`).
+  - Jest: `jest.config.js` adds `@shopify/flash-list` and `nitro-core` to transformIgnorePatterns. `jest.setup.ts` mocks react-native-mmkv in memory, because its Nitro native module can't load in Jest.
+  - `npx expo export --platform android` bundles successfully (3.3 MB JS + 26 MB DB asset).
+  - Not yet done: no Bismillah header (it must come from a source file; KFGQPC fonts/glyphs to be checked) and no mushaf page view.
+- [x] Step 8: Credits screen (`src/app/credits.tsx`). Built from the DB `sources` table: title, publisher/translator, version, license, terms, the Tanzil notice verbatim, and a homepage link (tanzil.net, quranenc.com). Also lists the open-source software.
 
 ## Decisions log
 

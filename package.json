@@ -76,8 +76,5 @@
     "pipeline:build": "tsx pipeline/src/build.ts",
     "pipeline:typecheck": "tsc --noEmit -p pipeline"
   },
-  "private": true,
-  "jest": {
-    "preset": "jest-expo"
-  }
+  "private": true
 }

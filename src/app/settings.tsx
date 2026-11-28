@@ -1,0 +1,86 @@
+import { Link } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { ChoiceChips } from '@/components/choice-chips';
+import { useThemeColors } from '@/components/theme';
+import { TranslationPicker } from '@/components/translation-picker';
+import { useSettings, type ArabicFontSize } from '@/store/settings-store';
+
+type LanguageChoice = 'phone' | 'en' | 'ar';
+
+export default function SettingsScreen() {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  const interfaceLanguage = useSettings((s) => s.interfaceLanguage);
+  const setInterfaceLanguage = useSettings((s) => s.setInterfaceLanguage);
+  const arabicFontSize = useSettings((s) => s.arabicFontSize);
+  const setArabicFontSize = useSettings((s) => s.setArabicFontSize);
+
+  return (
+    <ScrollView contentContainerStyle={styles.content}>
+      <Section title={t('translation')}>
+        <TranslationPicker />
+      </Section>
+
+      <Section title={t('interfaceLanguage')}>
+        <ChoiceChips<LanguageChoice>
+          accessibilityLabel={t('interfaceLanguage')}
+          choices={[
+            { value: 'phone', label: t('followPhone') },
+            { value: 'en', label: 'English' },
+            { value: 'ar', label: 'العربية' },
+          ]}
+          selected={interfaceLanguage ?? 'phone'}
+          onSelect={(v) => setInterfaceLanguage(v === 'phone' ? null : v)}
+        />
+      </Section>
+
+      <Section title={t('arabicTextSize')}>
+        <ChoiceChips<ArabicFontSize>
+          accessibilityLabel={t('arabicTextSize')}
+          choices={[
+            { value: 'small', label: t('sizeSmall') },
+            { value: 'medium', label: t('sizeMedium') },
+            { value: 'large', label: t('sizeLarge') },
+          ]}
+          selected={arabicFontSize}
+          onSelect={setArabicFontSize}
+        />
+      </Section>
+
+      <Section title={t('about')}>
+        <Text style={{ color: colors.text, lineHeight: 22 }}>{t('aboutText')}</Text>
+        <Link href="/credits" asChild>
+          <Pressable accessibilityRole="button" style={styles.linkButton}>
+            <Text style={{ color: colors.accent, fontSize: 16, fontWeight: '600' }}>
+              {t('credits')}
+            </Text>
+          </Pressable>
+        </Link>
+      </Section>
+    </ScrollView>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  const colors = useThemeColors();
+  return (
+    <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
+      <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>{title}</Text>
+      {children}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { padding: 16, gap: 16 },
+  section: {
+    padding: 16,
+    borderRadius: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+    gap: 12,
+  },
+  sectionTitle: { fontSize: 13, fontWeight: '600', textTransform: 'uppercase' },
+  linkButton: { paddingVertical: 4 },
+});

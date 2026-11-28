@@ -453,7 +453,7 @@ async function main(): Promise<void> {
         src.title,
         src.kind === 'file' ? src.publisher : `QuranEnc.com (translator: ${src.translator})`,
         src.version,
-        src.kind === 'file' ? src.url : `https://quranenc.com/en/browse/${src.key}`,
+        src.kind === 'file' ? src.homepage : `https://quranenc.com/en/browse/${src.key}`,
         src.license.name,
         src.license.url,
         src.license.terms,

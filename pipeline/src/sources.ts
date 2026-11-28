@@ -18,6 +18,8 @@ export interface FileSource {
   id: string;
   title: string;
   publisher: string;
+  /** Public homepage shown on the Credits screen (the download URL may not be a web page). */
+  homepage: string;
   url: string;
   /** Local file name inside pipeline/sources/<id>/ */
   fileName: string;
@@ -64,6 +66,7 @@ export const SOURCES: readonly Source[] = [
     title: 'KFGQPC Uthmanic Hafs text v20 with the KFGQPC Uthmanic Script Hafs font',
     publisher: 'King Fahd Glorious Quran Printing Complex (KFGQPC), distributed by QuranEnc.com',
     url: 'https://quranenc.com/downloads/assets/Hafs_20.zip',
+    homepage: 'https://quranenc.com',
     fileName: 'Hafs_20.zip',
     version: '20',
     license: {
@@ -80,6 +83,7 @@ export const SOURCES: readonly Source[] = [
     title: 'Tanzil Quran text, Simple Clean (search text)',
     publisher: 'Tanzil Project',
     url: 'https://tanzil.net/pub/download/index.php?quranType=simple-clean&outType=txt-2&agree=true',
+    homepage: 'https://tanzil.net',
     fileName: 'quran-simple-clean.txt',
     version: '1.1',
     license: TANZIL_LICENSE,
@@ -91,6 +95,7 @@ export const SOURCES: readonly Source[] = [
     title: 'Tanzil Quran metadata (suras, juz, hizb, manzil, ruku, pages, sajdas)',
     publisher: 'Tanzil Project',
     url: 'https://tanzil.net/res/text/metadata/quran-data.xml',
+    homepage: 'https://tanzil.net/docs/quran_metadata',
     fileName: 'quran-data.xml',
     version: '1.0',
     license: TANZIL_LICENSE,

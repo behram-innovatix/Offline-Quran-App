@@ -1,0 +1,133 @@
+import { useRecyclingState } from '@shopify/flash-list';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { toArabicIndicDigits } from '@/content/ayah-lookup';
+import { TRANSLATION_DIRECTION } from '@/content/translations';
+import type { AyahWithTranslation, TranslationId } from '@/content/types';
+
+import { QURAN_FONT_FAMILY, useThemeColors } from './theme';
+
+interface Props {
+  ayah: AyahWithTranslation;
+  /** Which translation the row shows (null = off). */
+  edition: TranslationId | null;
+  arabicFontSize: number;
+}
+
+/**
+ * One ayah: the KFGQPC Uthmani text (unchanged, in the KFGQPC font), its number
+ * marker, and optionally the translation line with its footnotes.
+ */
+export function AyahRow({ ayah, edition, arabicFontSize }: Props) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  // Resets when FlashList recycles this row for another ayah.
+  const [showFootnotes, setShowFootnotes] = useRecyclingState(false, [ayah.id]);
+  const translationDirection = edition ? TRANSLATION_DIRECTION[edition] : 'ltr';
+
+  return (
+    <View
+      style={[styles.container, { borderBottomColor: colors.border }]}
+      testID={`ayah-${ayah.surah}-${ayah.ayah}`}
+    >
+      <Text
+        style={[
+          styles.arabic,
+          {
+            color: colors.text,
+            fontFamily: QURAN_FONT_FAMILY,
+            fontSize: arabicFontSize,
+            lineHeight: arabicFontSize * 1.9,
+          },
+        ]}
+      >
+        {ayah.textUthmani}
+        <Text style={{ color: colors.accent }}> {toArabicIndicDigits(ayah.ayah)}</Text>
+      </Text>
+
+      {ayah.sajda ? (
+        <Text style={[styles.meta, { color: colors.accent }]}>{t('sajda')}</Text>
+      ) : null}
+
+      {edition && ayah.translation ? (
+        <View style={styles.translationBlock}>
+          <Text
+            style={[
+              styles.translation,
+              {
+                color: colors.text,
+                writingDirection: translationDirection,
+                textAlign: translationDirection === 'rtl' ? 'right' : 'left',
+              },
+            ]}
+          >
+            {ayah.translation}
+          </Text>
+
+          {ayah.footnotes ? (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setShowFootnotes((v) => !v)}
+                hitSlop={8}
+              >
+                <Text style={[styles.footnoteToggle, { color: colors.accent }]}>
+                  {showFootnotes ? t('hideFootnotes') : t('showFootnotes')}
+                </Text>
+              </Pressable>
+              {showFootnotes ? (
+                <Text
+                  style={[
+                    styles.footnotes,
+                    {
+                      color: colors.textMuted,
+                      writingDirection: translationDirection,
+                      textAlign: translationDirection === 'rtl' ? 'right' : 'left',
+                    },
+                  ]}
+                >
+                  {ayah.footnotes}
+                </Text>
+              ) : null}
+            </>
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  arabic: {
+    writingDirection: 'rtl',
+    textAlign: 'right',
+  },
+  meta: {
+    fontSize: 12,
+    marginTop: 4,
+    textAlign: 'right',
+  },
+  translationBlock: {
+    marginTop: 10,
+  },
+  translation: {
+    fontSize: 16,
+    lineHeight: 26,
+  },
+  footnoteToggle: {
+    fontSize: 13,
+    marginTop: 6,
+    fontWeight: '600',
+  },
+  footnotes: {
+    fontSize: 13,
+    lineHeight: 21,
+    marginTop: 4,
+  },
+});
