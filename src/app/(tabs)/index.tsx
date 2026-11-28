@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/components/card';
+import { HijriDateText } from '@/components/hijri-date-text';
 import { Icon, type IconName } from '@/components/icon';
 import { QURAN_FONT_FAMILY, useThemeColors } from '@/components/theme';
 import { openSurah } from '@/content/navigation';
@@ -16,12 +17,25 @@ import { useSettings } from '@/store/settings-store';
 import { useNow } from '@/utils/use-now';
 
 export default function HomeScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const colors = useThemeColors();
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <Text style={[styles.greeting, { color: colors.text }]}>{t('greeting')}</Text>
+      <View>
+        <Text style={[styles.greeting, { color: colors.text }]}>{t('greeting')}</Text>
+        <HijriDateText
+          style={{ color: colors.accent, fontSize: 16, fontWeight: '600', marginTop: 4 }}
+        />
+        <Text style={{ color: colors.textMuted, marginTop: 2 }}>
+          {new Date().toLocaleDateString(i18n.language, {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          })}
+        </Text>
+      </View>
       <NextPrayerCard />
       <ContinueReadingCard />
       <AyahOfTheDayCard />

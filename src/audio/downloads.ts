@@ -4,7 +4,13 @@ import { create } from 'zustand';
 
 import { storage } from '@/store/storage';
 
+import { BUNDLED_AUDIO, BUNDLED_RECITER_ID } from './bundled-audio';
 import { RECITERS, getReciter, surahFileFor, type ReciterInfo } from './manifest';
+
+/** Metro asset id of a surah shipped inside the app, or null. */
+export function bundledAsset(reciterId: string, surah: number): number | null {
+  return reciterId === BUNDLED_RECITER_ID ? (BUNDLED_AUDIO[surah] ?? null) : null;
+}
 
 /**
  * Recitation downloads: app-private storage, resumable, and verified against
@@ -24,6 +30,8 @@ export type DownloadStatus =
   | { state: 'paused'; progress: number }
   | { state: 'verifying' }
   | { state: 'done' }
+  /** Shipped inside the app; always available offline. */
+  | { state: 'bundled' }
   | { state: 'error'; kind: 'offline' | 'verify' | 'failed' };
 
 export function downloadKey(reciterId: string, surah: number): string {
@@ -59,7 +67,8 @@ export function playableFile(reciterId: string, surah: number): File | null {
   return verified === meta.sha256 && file.size === meta.bytes ? file : null;
 }
 
-async function ensureOnline(): Promise<void> {
+/** Throws OfflineError when the phone clearly has no internet connection. */
+export async function ensureOnline(): Promise<void> {
   try {
     const state = await Network.getNetworkStateAsync();
     if (state.isConnected === false || state.isInternetReachable === false) {
@@ -80,6 +89,8 @@ interface DownloadsState {
   start: (reciterId: string, surah: number) => Promise<void>;
   pause: (reciterId: string, surah: number) => Promise<void>;
   remove: (reciterId: string, surah: number) => void;
+  /** Downloads every surah of a reciter that is not yet on the phone, one after another. */
+  startAll: (reciterId: string) => Promise<void>;
   removeAll: (reciterId: string) => void;
 }
 
@@ -94,7 +105,8 @@ export const useDownloads = create<DownloadsState>()((set, get) => ({
       for (let surah = 1; surah <= 114; surah++) {
         const key = downloadKey(reciter.id, surah);
         if (activeTasks.has(key)) continue;
-        if (playableFile(reciter.id, surah)) statuses[key] = { state: 'done' };
+        if (bundledAsset(reciter.id, surah) !== null) statuses[key] = { state: 'bundled' };
+        else if (playableFile(reciter.id, surah)) statuses[key] = { state: 'done' };
         else if (storage.getString(PAUSED_PREFIX + key))
           statuses[key] = { state: 'paused', progress: 0 };
       }
@@ -116,6 +128,7 @@ export const useDownloads = create<DownloadsState>()((set, get) => ({
     const target = reciter ? finalFile(reciter, surah) : null;
     const part = reciter ? partFile(reciter, surah) : null;
     if (!reciter || !meta || !target || !part || activeTasks.has(key)) return;
+    if (bundledAsset(reciterId, surah) !== null || playableFile(reciterId, surah)) return;
     const { setStatus } = get();
 
     try {
@@ -206,6 +219,7 @@ export const useDownloads = create<DownloadsState>()((set, get) => ({
 
   remove: (reciterId, surah) => {
     const key = downloadKey(reciterId, surah);
+    if (bundledAsset(reciterId, surah) !== null) return; // shipped with the app
     activeTasks.get(key)?.cancel();
     activeTasks.delete(key);
     const reciter = getReciter(reciterId);
@@ -220,10 +234,22 @@ export const useDownloads = create<DownloadsState>()((set, get) => ({
     get().setStatus(key, { state: 'none' });
   },
 
+  startAll: async (reciterId) => {
+    await ensureOnline();
+    for (let surah = 1; surah <= 114; surah++) {
+      const s = get().statuses[downloadKey(reciterId, surah)];
+      if (s?.state === 'done' || s?.state === 'bundled') continue;
+      try {
+        await get().start(reciterId, surah);
+      } catch (err) {
+        if (err instanceof OfflineError) throw err;
+        // A single failed surah does not stop the rest; it shows as failed in the list.
+      }
+    }
+  },
+
   removeAll: (reciterId) => {
     for (let surah = 1; surah <= 114; surah++) get().remove(reciterId, surah);
-    const dir = reciterDir(reciterId);
-    if (dir.exists) dir.delete();
   },
 }));
 

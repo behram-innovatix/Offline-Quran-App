@@ -47,3 +47,7 @@ example
 
 # Content pipeline: raw downloads (re-downloadable; verified by pipeline/sources.lock.json)
 pipeline/sources/
+
+# Forced-alignment Python environment and model cache (local only)
+pipeline/align/.venv/
+pipeline/align/work/

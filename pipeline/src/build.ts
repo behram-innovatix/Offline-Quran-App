@@ -372,7 +372,49 @@ CREATE TABLE cities (
   population INTEGER NOT NULL
 );
 CREATE INDEX cities_search_key ON cities(search_key);
+
+-- Word-level recitation timings from forced alignment (pipeline/align/align.py).
+-- Valid only for the audio file with this SHA-256.
+CREATE TABLE recitation_timings (
+  reciter_id TEXT NOT NULL,
+  surah INTEGER NOT NULL,
+  audio_sha256 TEXT NOT NULL,
+  ayahs_json TEXT NOT NULL,
+  words_json TEXT NOT NULL,
+  PRIMARY KEY (reciter_id, surah)
+) WITHOUT ROWID;
 `;
+
+interface TimingFile {
+  reciterId: string;
+  surahs: Record<string, { sha256: string; ayahs: number[][]; words: number[][] }>;
+}
+
+/** Loads alignment output and keeps only surahs whose audio checksum matches the manifest. */
+async function readTimings(): Promise<
+  { reciterId: string; surah: number; t: TimingFile['surahs'][string] }[]
+> {
+  const manifestFile = path.join(APP_CONTENT_DIR, 'audio-manifest.json');
+  const dir = path.join(APP_CONTENT_DIR, 'timings');
+  if (!existsSync(manifestFile) || !existsSync(dir)) return [];
+  const manifest = JSON.parse(await readFile(manifestFile, 'utf8')) as {
+    reciters: { id: string; files: Record<string, { sha256: string }> }[];
+  };
+  const out: { reciterId: string; surah: number; t: TimingFile['surahs'][string] }[] = [];
+  for (const reciter of manifest.reciters) {
+    const file = path.join(dir, `${reciter.id}.json`);
+    if (!existsSync(file)) continue;
+    const timing = JSON.parse(await readFile(file, 'utf8')) as TimingFile;
+    for (const [key, t] of Object.entries(timing.surahs)) {
+      if (reciter.files[key]?.sha256 !== t.sha256) {
+        console.log(`  timings ${reciter.id} ${key}: audio checksum differs, skipped`);
+        continue;
+      }
+      out.push({ reciterId: reciter.id, surah: Number(key), t });
+    }
+  }
+  return out;
+}
 
 // ---------- GeoNames ----------
 
@@ -626,6 +668,18 @@ async function main(): Promise<void> {
       );
     }
     console.log(`  ${cities.length} cities`);
+
+    const insTiming = db.prepare(
+      `INSERT INTO recitation_timings (reciter_id, surah, audio_sha256, ayahs_json, words_json)
+       VALUES (?, ?, ?, ?, ?)`,
+    );
+    const timings = await readTimings();
+    for (const { reciterId, surah, t } of timings) {
+      const ayahCount = meta.surahs[surah - 1]?.ayas;
+      if (t.ayahs.length !== ayahCount) fail(`timings ${reciterId} ${surah}: wrong ayah count`);
+      insTiming.run(reciterId, surah, t.sha256, JSON.stringify(t.ayahs), JSON.stringify(t.words));
+    }
+    console.log(`  ${timings.length} surah timings`);
 
     db.exec('COMMIT');
     db.exec("INSERT INTO ayahs_search(ayahs_search) VALUES ('optimize')");

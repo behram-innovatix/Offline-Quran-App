@@ -11,6 +11,9 @@ export type InterfaceLanguage = 'en' | 'ar';
 export const ARABIC_FONT_SIZES = { small: 24, medium: 30, large: 38 } as const;
 export type ArabicFontSize = keyof typeof ARABIC_FONT_SIZES;
 
+export const HIJRI_ADJUSTMENTS = [-2, -1, 0, 1, 2] as const;
+export type HijriAdjust = (typeof HIJRI_ADJUSTMENTS)[number];
+
 export const PLAYBACK_RATES = [0.75, 1, 1.25, 1.5] as const;
 export type PlaybackRate = (typeof PLAYBACK_RATES)[number];
 
@@ -22,17 +25,26 @@ export interface SettingsState {
   lastRead: AyahRef | null;
   reciterId: string;
   playbackRate: PlaybackRate;
+  /** Days added to the calculated Hijri date (-2..+2), for local moon sighting. */
+  hijriAdjust: HijriAdjust;
   setTranslation: (choice: TranslationChoice) => void;
   setInterfaceLanguage: (language: InterfaceLanguage | null) => void;
   setArabicFontSize: (size: ArabicFontSize) => void;
   setLastRead: (ref: AyahRef) => void;
   setReciterId: (id: string) => void;
   setPlaybackRate: (rate: PlaybackRate) => void;
+  setHijriAdjust: (days: HijriAdjust) => void;
 }
 
 type PersistedSettings = Pick<
   SettingsState,
-  'translation' | 'interfaceLanguage' | 'arabicFontSize' | 'lastRead' | 'reciterId' | 'playbackRate'
+  | 'translation'
+  | 'interfaceLanguage'
+  | 'arabicFontSize'
+  | 'lastRead'
+  | 'reciterId'
+  | 'playbackRate'
+  | 'hijriAdjust'
 >;
 
 export const DEFAULT_SETTINGS: PersistedSettings = {
@@ -42,6 +54,7 @@ export const DEFAULT_SETTINGS: PersistedSettings = {
   lastRead: null,
   reciterId: 'hudhaifi',
   playbackRate: 1,
+  hijriAdjust: 0,
 };
 
 /** Drops anything invalid from stored data (e.g. after an app update) and keeps the defaults. */
@@ -60,6 +73,8 @@ export function sanitizeSettings(stored: unknown): Partial<PersistedSettings> {
   if (typeof s.reciterId === 'string' && s.reciterId.length > 0) out.reciterId = s.reciterId;
   if ((PLAYBACK_RATES as readonly unknown[]).includes(s.playbackRate))
     out.playbackRate = s.playbackRate as PlaybackRate;
+  if ((HIJRI_ADJUSTMENTS as readonly unknown[]).includes(s.hijriAdjust))
+    out.hijriAdjust = s.hijriAdjust as HijriAdjust;
   return out;
 }
 
@@ -73,6 +88,7 @@ export const useSettings = create<SettingsState>()(
       setLastRead: (lastRead) => set({ lastRead }),
       setReciterId: (reciterId) => set({ reciterId }),
       setPlaybackRate: (playbackRate) => set({ playbackRate }),
+      setHijriAdjust: (hijriAdjust) => set({ hijriAdjust }),
     }),
     {
       name: 'settings',
@@ -85,6 +101,7 @@ export const useSettings = create<SettingsState>()(
         lastRead: s.lastRead,
         reciterId: s.reciterId,
         playbackRate: s.playbackRate,
+        hijriAdjust: s.hijriAdjust,
       }),
       merge: (persisted, current) => ({ ...current, ...sanitizeSettings(persisted) }),
     },

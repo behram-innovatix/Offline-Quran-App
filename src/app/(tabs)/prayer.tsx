@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AppState, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Card } from '@/components/card';
+import { HijriDateText } from '@/components/hijri-date-text';
 import { ChoiceChips } from '@/components/choice-chips';
 import { LocationPicker } from '@/components/location-picker';
 import { useThemeColors } from '@/components/theme';
@@ -60,6 +61,7 @@ function TodayTimes() {
 
   return (
     <Card title={`${t('today')} · ${dateLabel}`}>
+      <HijriDateText style={{ color: colors.accent, fontWeight: '600' }} />
       {PRAYER_TIME_ORDER.map((name) => {
         const isNext = name === next.prayer && next.time.getTime() === times[name].getTime();
         return (

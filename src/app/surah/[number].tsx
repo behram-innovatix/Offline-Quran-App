@@ -1,12 +1,13 @@
-import { FlashList, type ViewToken } from '@shopify/flash-list';
+import { FlashList, type FlashListRef, type ViewToken } from '@shopify/flash-list';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useHighlight } from '@/audio/timings';
 import { AudioBar } from '@/components/audio-bar';
 import { AyahActionsSheet } from '@/components/ayah-actions-sheet';
-import { AyahRow } from '@/components/ayah-row';
+import { AyahRow, HighlightedText } from '@/components/ayah-row';
 import { StatusView } from '@/components/status-view';
 import { QURAN_FONT_FAMILY, useThemeColors } from '@/components/theme';
 import { TranslationPicker } from '@/components/translation-picker';
@@ -49,6 +50,22 @@ function Reader({ surah, startAyah }: { surah: Surah; startAyah: number | null }
   const notes = useUserData((s) => s.notes);
   const [selected, setSelected] = useState<AyahWithTranslation | null>(null);
   const edition: TranslationId | null = translation === 'off' ? null : translation;
+  const listRef = useRef<FlashListRef<AyahWithTranslation>>(null);
+  // The ayah being recited in this surah (0 = basmala), or null.
+  const recitingAyah = useHighlight((s) =>
+    s.current?.surah === surah.number ? s.current.ayah : null,
+  );
+
+  // Follow the recitation: keep the recited ayah in view.
+  useEffect(() => {
+    if (recitingAyah && recitingAyah > 0) {
+      listRef.current?.scrollToIndex({
+        index: recitingAyah - 1,
+        animated: true,
+        viewPosition: 0.15,
+      });
+    }
+  }, [recitingAyah]);
 
   const ayahs = useQuery((db) => getAyahs(db, surah.number, edition), [surah.number, edition]);
   const basmala = useQuery(
@@ -91,6 +108,7 @@ function Reader({ surah, startAyah }: { surah: Surah; startAyah: number | null }
     <>
       {title}
       <FlashList
+        ref={listRef}
         data={ayahs.data}
         keyExtractor={(a) => String(a.id)}
         initialScrollIndex={startAyah ? startAyah - 1 : undefined}
@@ -122,7 +140,12 @@ function Reader({ surah, startAyah }: { surah: Surah; startAyah: number | null }
                   },
                 ]}
               >
-                {basmala.data}
+                <HighlightedText
+                  text={basmala.data}
+                  surah={surah.number}
+                  ayah={0}
+                  highlightColor={colors.accent}
+                />
               </Text>
             ) : null}
           </View>

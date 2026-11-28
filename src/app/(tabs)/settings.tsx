@@ -3,9 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ChoiceChips } from '@/components/choice-chips';
+import { HijriDateText } from '@/components/hijri-date-text';
 import { useThemeColors } from '@/components/theme';
 import { TranslationPicker } from '@/components/translation-picker';
-import { useSettings, type ArabicFontSize } from '@/store/settings-store';
+import {
+  HIJRI_ADJUSTMENTS,
+  useSettings,
+  type ArabicFontSize,
+  type HijriAdjust,
+} from '@/store/settings-store';
 
 type LanguageChoice = 'phone' | 'en' | 'ar';
 
@@ -16,6 +22,8 @@ export default function SettingsScreen() {
   const setInterfaceLanguage = useSettings((s) => s.setInterfaceLanguage);
   const arabicFontSize = useSettings((s) => s.arabicFontSize);
   const setArabicFontSize = useSettings((s) => s.setArabicFontSize);
+  const hijriAdjust = useSettings((s) => s.hijriAdjust);
+  const setHijriAdjust = useSettings((s) => s.setHijriAdjust);
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
@@ -47,6 +55,20 @@ export default function SettingsScreen() {
           selected={arabicFontSize}
           onSelect={setArabicFontSize}
         />
+      </Section>
+
+      <Section title={t('hijriAdjustment')}>
+        <HijriDateText style={{ color: colors.text, fontSize: 16, fontWeight: '600' }} />
+        <ChoiceChips
+          accessibilityLabel={t('hijriAdjustment')}
+          choices={HIJRI_ADJUSTMENTS.map((d) => ({
+            value: String(d),
+            label: t('daysAdjust', { days: d > 0 ? `+${d}` : String(d) }),
+          }))}
+          selected={String(hijriAdjust)}
+          onSelect={(v) => setHijriAdjust(Number(v) as HijriAdjust)}
+        />
+        <Text style={{ color: colors.textMuted, fontSize: 13 }}>{t('hijriAdjustmentHint')}</Text>
       </Section>
 
       <Section title={t('recitations')}>

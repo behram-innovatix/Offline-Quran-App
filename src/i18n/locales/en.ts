@@ -158,6 +158,17 @@ export const en = {
   verifyFailed: 'The downloaded file failed the integrity check and was deleted. Please try again.',
   downloadFailed: 'The download failed. Please try again.',
   storageUsed: 'Storage used: {{size}}',
+  includedInApp: 'Included in the app (offline)',
+  savedOffline: 'Saved on this phone (offline)',
+  savingOffline: 'Saving for offline {{percent}}%',
+  streams: 'Plays online, then saves for offline',
+  followAlong: 'words highlighted',
+  downloadAll: 'Download all for offline',
+  deleteAll: 'Delete downloads',
+  hijriDate: 'Hijri date',
+  hijriAdjustment: 'Hijri date adjustment',
+  hijriAdjustmentHint: 'Move the Hijri date if your local moon sighting differs.',
+  daysAdjust: '{{days}} d',
   audioUnavailable: 'Recitations are not available yet.',
 };
 

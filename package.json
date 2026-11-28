@@ -58,6 +58,7 @@
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
     "prettier": "^3.10.1",
+    "sharp": "^0.35.5",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   },
@@ -75,7 +76,9 @@
     "pipeline:fetch": "tsx pipeline/src/fetch.ts",
     "pipeline:build": "tsx pipeline/src/build.ts",
     "pipeline:typecheck": "tsc --noEmit -p pipeline",
-    "pipeline:audio": "tsx pipeline/src/audio-manifest.ts"
+    "pipeline:audio": "tsx pipeline/src/audio-manifest.ts",
+    "pipeline:bundle-audio": "tsx pipeline/src/bundle-audio.ts",
+    "pipeline:icons": "tsx pipeline/src/make-icons.ts"
   },
   "private": true
 }

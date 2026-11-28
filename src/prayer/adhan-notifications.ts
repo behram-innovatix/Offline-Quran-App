@@ -9,7 +9,12 @@ import {
   type PrayerPreferences,
 } from './prayer-times';
 
-export const ADHAN_CHANNEL_ID = 'adhan';
+/**
+ * Android freezes a channel's sound once created, so a fixed channel gets a new id.
+ * v1 ('adhan') wrongly asked for a custom sound file named "default".
+ */
+export const ADHAN_CHANNEL_ID = 'adhan-v2';
+const OLD_CHANNEL_IDS = ['adhan'];
 /** How far ahead notifications are scheduled. Rescheduled every time the app opens. */
 export const SCHEDULE_DAYS = 7;
 
@@ -37,10 +42,14 @@ export function configureNotificationHandler(): void {
 
 async function ensureChannel(name: string): Promise<void> {
   if (Platform.OS !== 'android') return;
+  for (const id of OLD_CHANNEL_IDS) {
+    await Notifications.deleteNotificationChannelAsync(id).catch(() => undefined);
+  }
+  // No `sound` key: the channel then uses the phone's default notification sound.
+  // (`sound` here means the file name of a custom sound bundled with the app.)
   await Notifications.setNotificationChannelAsync(ADHAN_CHANNEL_ID, {
     name,
     importance: AndroidImportance.MAX,
-    sound: 'default',
     vibrationPattern: [0, 400, 200, 400],
     lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
   });
@@ -96,7 +105,7 @@ export async function scheduleAdhanNotifications(input: AdhanScheduleInput): Pro
       content: {
         title: input.title(prayer),
         body: input.body(prayer, time),
-        sound: 'default',
+        sound: true,
         data: { prayer },
       },
       trigger: {

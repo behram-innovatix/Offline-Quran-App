@@ -2,6 +2,7 @@ import { useRecyclingState } from '@shopify/flash-list';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { splitAtWord, useHighlight } from '@/audio/timings';
 import { toArabicIndicDigits } from '@/content/ayah-lookup';
 import { TRANSLATION_DIRECTION } from '@/content/translations';
 import type { AyahWithTranslation, TranslationId } from '@/content/types';
@@ -21,6 +22,40 @@ interface Props {
 }
 
 /**
+ * Quran text with the word currently being recited highlighted. The text is the
+ * unchanged source text; it is only split into spans at the aligned character offsets.
+ * Use inside a <Text> that sets the font.
+ */
+export function HighlightedText({
+  text,
+  surah,
+  ayah,
+  highlightColor,
+}: {
+  text: string;
+  surah: number;
+  /** 0 = basmala header */
+  ayah: number;
+  highlightColor: string;
+}) {
+  const range = useHighlight((s) =>
+    s.current?.surah === surah && s.current.ayah === ayah
+      ? `${s.current.charStart}:${s.current.charEnd}`
+      : null,
+  );
+  if (!range) return <>{text}</>;
+  const [start, end] = range.split(':').map(Number) as [number, number];
+  const [before, word, after] = splitAtWord(text, start, end);
+  return (
+    <>
+      {before}
+      <Text style={{ color: highlightColor }}>{word}</Text>
+      {after}
+    </>
+  );
+}
+
+/**
  * One ayah: the KFGQPC Uthmani text (unchanged, in the KFGQPC font), its number
  * marker, and optionally the translation line with its footnotes.
  */
@@ -37,6 +72,10 @@ export function AyahRow({
   // Resets when FlashList recycles this row for another ayah.
   const [showFootnotes, setShowFootnotes] = useRecyclingState(false, [ayah.id]);
   const translationDirection = edition ? TRANSLATION_DIRECTION[edition] : 'ltr';
+  // Re-renders only when recitation enters or leaves this ayah.
+  const isReciting = useHighlight(
+    (s) => s.current?.surah === ayah.surah && s.current.ayah === ayah.ayah,
+  );
 
   return (
     <Pressable
@@ -45,7 +84,11 @@ export function AyahRow({
       accessibilityHint={
         onLongPress ? t('ayahActions', { surah: ayah.surah, ayah: ayah.ayah }) : undefined
       }
-      style={[styles.container, { borderBottomColor: colors.border }]}
+      style={[
+        styles.container,
+        { borderBottomColor: colors.border },
+        isReciting && { backgroundColor: colors.chip },
+      ]}
       testID={`ayah-${ayah.surah}-${ayah.ayah}`}
     >
       {bookmarked || hasNote ? (
@@ -65,7 +108,12 @@ export function AyahRow({
           },
         ]}
       >
-        {ayah.textUthmani}
+        <HighlightedText
+          text={ayah.textUthmani}
+          surah={ayah.surah}
+          ayah={ayah.ayah}
+          highlightColor={colors.accent}
+        />
         <Text style={{ color: colors.accent }}> {toArabicIndicDigits(ayah.ayah)}</Text>
       </Text>
 

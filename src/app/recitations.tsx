@@ -28,7 +28,18 @@ export default function RecitationsScreen() {
   const statuses = useDownloads((s) => s.statuses);
   const surahs = useQuery(getSurahs, []);
   const [message, setMessage] = useState<string | null>(null);
+  const startAll = useDownloads((s) => s.startAll);
+  const removeAll = useDownloads((s) => s.removeAll);
   const reciter = getReciter(reciterId);
+
+  const downloadAll = async () => {
+    setMessage(null);
+    try {
+      await startAll(reciterId);
+    } catch (err) {
+      setMessage(err instanceof OfflineError ? t('offlineDownloadMessage') : t('downloadFailed'));
+    }
+  };
   // Recomputed whenever download statuses change.
   const used = statuses ? usedBytes(reciterId) : 0;
 
@@ -49,6 +60,23 @@ export default function RecitationsScreen() {
           {t('storageUsed', { size: formatBytes(used) })}
           {reciter ? ` / ${formatBytes(reciter.totalBytes)}` : ''}
         </Text>
+        <View style={styles.actions}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => void downloadAll()}
+            style={[styles.actionButton, { backgroundColor: colors.accent }]}
+          >
+            <Icon name="download" color={colors.accentText} size={18} />
+            <Text style={{ color: colors.accentText, fontWeight: '600' }}>{t('downloadAll')}</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => removeAll(reciterId)}
+            style={[styles.actionButton, { backgroundColor: colors.chip }]}
+          >
+            <Text style={{ color: colors.text, fontWeight: '600' }}>{t('deleteAll')}</Text>
+          </Pressable>
+        </View>
         {message ? <Text style={{ color: colors.accent, lineHeight: 20 }}>{message}</Text> : null}
       </View>
       <FlashList
@@ -95,7 +123,9 @@ function DownloadRow({
   };
 
   let action: React.ReactNode;
-  if (status.state === 'done') {
+  if (status.state === 'bundled') {
+    action = <Icon name="check" color={colors.accent} size={18} />;
+  } else if (status.state === 'done') {
     action = (
       <Pressable
         accessibilityRole="button"
@@ -150,7 +180,6 @@ function DownloadRow({
           {formatBytes(size)}
         </Text>
       </View>
-      {status.state === 'done' ? <Icon name="check" color={colors.accent} size={18} /> : null}
       {action}
     </View>
   );
@@ -169,4 +198,13 @@ const styles = StyleSheet.create({
   },
   number: { width: 28, fontVariant: ['tabular-nums'] },
   progress: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+  },
 });
