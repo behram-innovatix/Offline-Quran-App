@@ -13,6 +13,6 @@ module.exports = defineConfig([
     },
   },
   {
-    ignores: ['dist/*', '.expo/*', 'android/*', 'ios/*', 'pipeline/*'],
+    ignores: ['dist/*', '.expo/*', 'android/*', 'ios/*', 'pipeline/sources/*'],
   },
 ]);

@@ -1,0 +1,6 @@
+{
+  "name": "quran-offline-pipeline",
+  "private": true,
+  "type": "module",
+  "description": "Content pipeline (dev-only). Dependencies come from the root package.json; run via the root npm scripts pipeline:fetch / pipeline:build."
+}

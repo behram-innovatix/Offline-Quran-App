@@ -26,11 +26,13 @@ A free, ad-free, fully offline Quran app for Android, published on Google Play. 
 - **Translations** (bundled; the official KFGQPC editions from QuranEnc.com via its API `https://quranenc.com/api/v1/translation/sura/{key}/{sura}`):
   - Urdu: Muhammad Ibrahim Junagarhi (key `urdu_junagarhi`), with footnotes
   - Hindi: Azizul Haq Al-Omari (key `hindi_omari`)
-  - Bengali: Abu Bakr Muhammad Zakaria (key `bengali_zakaria`), with footnotes
+  - Bengali: Rowwad Translation Center (key `bengali_rwwad`, v1.1.4). _Changed from Abu Bakr Zakaria (`bengali_zakaria`): QuranEnc dropped it from the developer API and it has no downloadable, versioned edition (see decisions log)._
   - QuranEnc terms: no edits, keep footnotes, credit the source and show the version number.
 - **Recitations:** KFGQPC recordings (officially licensed for free use in apps), Hafs, one file per surah: Ali Al-Hudhaifi, Muhammad Ayyub, Abdullah Basfar. Ayah start/end timings will be generated in-house with forced alignment later.
 - **Prayer times and Qibla:** the `adhan` npm library (MIT), calculated on the device. Manual city choice from a trimmed GeoNames cities15000 list (CC BY 4.0) when GPS is denied.
-- **Quran metadata** (surahs, juz, pages): QUL by Tarteel.
+- **Quran metadata** (surahs, juz, hizb, manzil, ruku, pages, sajdas): Tanzil `quran-data.xml` (https://tanzil.net/res/text/metadata/quran-data.xml, CC BY 3.0). _Changed from QUL by Tarteel, whose downloads need a signed-in account._
+- **Where the KFGQPC package comes from:** `https://quranenc.com/downloads/assets/Hafs_20.zip` contains `Hafs_20.ttf`, `Hafs_20.woff2` and `Quran_text.csv` (id, sura, aya, uthmani; 6236 ayahs). This is documented in https://quranenc.com/llms.txt.
+- **Translation downloads:** QuranEnc's `translations/list` API gives each key's `version` and `database_uncompressed_url`/`xml_url`. Prefer the bulk file over 114 per-surah calls.
 
 ## ⚠️ CRITICAL RULE
 
@@ -96,7 +98,13 @@ A free, ad-free, fully offline Quran app for Android, published on Google Play. 
   - Windows gotcha: in PowerShell, `npx expo install X "--" --dev` lost `--dev`, so devDependencies were moved with `npm install --save-dev`. Use `npm install --save-dev <pkg>@<version expo chose>` for dev tools.
   - `@parcel/watcher` install script is not approved under npm 11 `allowScripts`; it uses prebuilt binaries, so it is left unapproved.
 - [x] Step 4: folder structure created, with a README in each of `src/{db,audio,prayer,content,components,i18n,store,utils}` and `pipeline/` (2026-11-28).
-- [ ] Step 5 onward
+- [ ] Step 5: Expo modules and JS libraries installed (expo-sqlite, expo-file-system, expo-location, expo-dev-client, expo-build-properties, expo-localization, expo-network, zustand, adhan, i18next, react-i18next). Native third-party libraries and app.json are pending the user's decisions (see the research in the decisions log).
+- [x] Step 6: content pipeline (2026-11-28).
+  - `npm run pipeline:fetch` downloads all sources over HTTPS into `pipeline/sources/` (gitignored), saves license pages and `source.json`, and verifies SHA-256 against `pipeline/sources.lock.json` (committed). `-- --lock` re-records the checksums, but only after a human has reviewed the upstream change. QuranEnc versions are pinned in `pipeline/src/sources.ts`.
+  - `npm run pipeline:build` re-verifies the checksums, cross-checks that 114 surahs and 6236 ayahs line up across all 6 sources, and writes `assets/content/quran.db` (~24 MB, committed), `assets/fonts/Hafs_20.ttf` (unchanged) and `assets/content/manifest.json`. It reads every stored text back and compares it with the source.
+  - DB tables: `meta`, `sources` (license, terms, Tanzil notice verbatim, sha256), `surahs`, `ayahs` (text_uthmani = KFGQPC, text_simple = Tanzil, page/juz/hizb_quarter/manzil/ruku/sajda), `translation_editions` (id = `ur`/`hi`/`bn`), `translations` (text + footnotes), `ayahs_search` (FTS5 over `normalizeArabic(text_simple)`, rowid = ayah id).
+  - All three translations have footnotes (ur 4813, hi 2036, bn 1219 ayahs).
+  - Search normalization lives in `src/utils/arabic-normalize.ts` and is shared by the app and the pipeline (tested).
 
 ## Decisions log
 
@@ -107,4 +115,8 @@ A free, ad-free, fully offline Quran app for Android, published on Google Play. 
 - 2026-11-28: Git is **local commits only**. Never add a remote and never push. Make a small commit after each step.
 - 2026-11-28: The user said not to ask for permission between implementation steps. Proceed through the steps and keep explaining briefly. Still stop for global installs, accounts/logins, or a content source that fails.
 - 2026-11-28: Removed the template demo (screens, components, hooks, constants, demo images, reset-project script) and replaced it with a minimal Stack layout and a placeholder home screen.
+- 2026-11-28: Bengali translation switched from Zakaria to **Rowwad Translation Center v1.1.4 (`bengali_rwwad`)**. Zakaria is browse-only on quranenc.com, missing from `api/v1/translations/list`, and has no download files or version number. QuranEnc's terms require showing the version.
+- 2026-11-28: Metadata source switched from QUL (login required) to **Tanzil quran-data.xml** (no login, CC BY 3.0). Check that its page breaks line up with KFGQPC v20 when the mushaf page view is built.
+- 2026-11-28: Added `expo-localization` (pick the interface language from the phone) and `expo-network` (detect offline before downloads).
+- 2026-11-28: The pipeline uses Node 24's built-in `node:sqlite` (SQLite 3.54.1, FTS5 enabled), so no native add-on is needed.
 - 2026-11-28: No Android Studio needed; Android builds run on EAS (cloud).

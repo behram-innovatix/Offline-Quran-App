@@ -44,3 +44,6 @@ example
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Content pipeline: raw downloads (re-downloadable; verified by pipeline/sources.lock.json)
+pipeline/sources/

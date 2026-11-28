@@ -1,0 +1,44 @@
+{
+  "kfgqpc-hafs": {
+    "url": "https://quranenc.com/downloads/assets/Hafs_20.zip",
+    "file": "Hafs_20.zip",
+    "sha256": "ecec1701c36c9dfb488e3e710d3f759c06c7347559c2527e7b6721a2bebba387",
+    "bytes": 564797,
+    "version": "20"
+  },
+  "tanzil-simple-clean": {
+    "url": "https://tanzil.net/pub/download/index.php?quranType=simple-clean&outType=txt-2&agree=true",
+    "file": "quran-simple-clean.txt",
+    "sha256": "228df2a717671aeb9d2ff573002bd28d6b3f973f4bc7153554e3a81663d67610",
+    "bytes": 781176,
+    "version": "1.1"
+  },
+  "tanzil-metadata": {
+    "url": "https://tanzil.net/res/text/metadata/quran-data.xml",
+    "file": "quran-data.xml",
+    "sha256": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
+    "bytes": 77234,
+    "version": "1.0"
+  },
+  "quranenc-urdu-junagarhi": {
+    "url": "https://quranenc.com/downloads/sqlite/urdu_junagarhi.sqlite",
+    "file": "urdu_junagarhi.sqlite",
+    "sha256": "20ccc96bd25e481ca248e8a02d354a316bda2b6fc325fd2aeb5cdd26f7fb11bb",
+    "bytes": 6160384,
+    "version": "1.1.3"
+  },
+  "quranenc-hindi-omari": {
+    "url": "https://quranenc.com/downloads/sqlite/hindi_omari.sqlite",
+    "file": "hindi_omari.sqlite",
+    "sha256": "9f5208ae22da5b6af4a9be95438cf5f35e0e195a91f217aa26b336f58efed31b",
+    "bytes": 3407872,
+    "version": "1.1.5"
+  },
+  "quranenc-bengali-rwwad": {
+    "url": "https://quranenc.com/downloads/sqlite/bengali_rwwad.sqlite",
+    "file": "bengali_rwwad.sqlite",
+    "sha256": "a350a5528c7d4d6b83d7df25d7ba171ccb2b5e0a06566dc25f6e9921e387daf1",
+    "bytes": 3014656,
+    "version": "1.1.4"
+  }
+}

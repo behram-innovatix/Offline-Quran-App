@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "files": {
+    "assets/content/quran.db": {
+      "sha256": "ab4e59a1475088d73f73cf0f134a12496b6d9aec502d4f05ad91f4935d2992be",
+      "bytes": 25501696
+    },
+    "assets/fonts/Hafs_20.ttf": {
+      "sha256": "27a0727ef2f644da13b5b254befb85a7f3539d095a94caaceea2079cf5d7be5a",
+      "bytes": 293344
+    }
+  },
+  "sources": {
+    "kfgqpc-hafs": {
+      "version": "20",
+      "sha256": "ecec1701c36c9dfb488e3e710d3f759c06c7347559c2527e7b6721a2bebba387"
+    },
+    "tanzil-simple-clean": {
+      "version": "1.1",
+      "sha256": "228df2a717671aeb9d2ff573002bd28d6b3f973f4bc7153554e3a81663d67610"
+    },
+    "tanzil-metadata": {
+      "version": "1.0",
+      "sha256": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a"
+    },
+    "quranenc-urdu-junagarhi": {
+      "version": "1.1.3",
+      "sha256": "20ccc96bd25e481ca248e8a02d354a316bda2b6fc325fd2aeb5cdd26f7fb11bb"
+    },
+    "quranenc-hindi-omari": {
+      "version": "1.1.5",
+      "sha256": "9f5208ae22da5b6af4a9be95438cf5f35e0e195a91f217aa26b336f58efed31b"
+    },
+    "quranenc-bengali-rwwad": {
+      "version": "1.1.4",
+      "sha256": "a350a5528c7d4d6b83d7df25d7ba171ccb2b5e0a06566dc25f6e9921e387daf1"
+    }
+  }
+}
