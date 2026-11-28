@@ -30,14 +30,13 @@ export function HighlightedText({
   text,
   surah,
   ayah,
-  highlightColor,
 }: {
   text: string;
   surah: number;
   /** 0 = basmala header */
   ayah: number;
-  highlightColor: string;
 }) {
+  const colors = useThemeColors();
   const range = useHighlight((s) =>
     s.current?.surah === surah && s.current.ayah === ayah
       ? `${s.current.charStart}:${s.current.charEnd}`
@@ -49,7 +48,7 @@ export function HighlightedText({
   return (
     <>
       {before}
-      <Text style={{ color: highlightColor }}>{word}</Text>
+      <Text style={{ color: colors.highlightText, backgroundColor: colors.highlight }}>{word}</Text>
       {after}
     </>
   );
@@ -87,7 +86,7 @@ export function AyahRow({
       style={[
         styles.container,
         { borderBottomColor: colors.border },
-        isReciting && { backgroundColor: colors.chip },
+        isReciting && { backgroundColor: colors.recitingAyah },
       ]}
       testID={`ayah-${ayah.surah}-${ayah.ayah}`}
     >
@@ -108,12 +107,7 @@ export function AyahRow({
           },
         ]}
       >
-        <HighlightedText
-          text={ayah.textUthmani}
-          surah={ayah.surah}
-          ayah={ayah.ayah}
-          highlightColor={colors.accent}
-        />
+        <HighlightedText text={ayah.textUthmani} surah={ayah.surah} ayah={ayah.ayah} />
         <Text style={{ color: colors.accent }}> {toArabicIndicDigits(ayah.ayah)}</Text>
       </Text>
 

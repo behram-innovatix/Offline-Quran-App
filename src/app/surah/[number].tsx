@@ -8,6 +8,7 @@ import { useHighlight } from '@/audio/timings';
 import { AudioBar } from '@/components/audio-bar';
 import { AyahActionsSheet } from '@/components/ayah-actions-sheet';
 import { AyahRow, HighlightedText } from '@/components/ayah-row';
+import { MiniPlayer } from '@/components/mini-player';
 import { StatusView } from '@/components/status-view';
 import { QURAN_FONT_FAMILY, useThemeColors } from '@/components/theme';
 import { TranslationPicker } from '@/components/translation-picker';
@@ -114,6 +115,7 @@ function Reader({ surah, startAyah }: { surah: Surah; startAyah: number | null }
         initialScrollIndex={startAyah ? startAyah - 1 : undefined}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={VIEWABILITY}
+        contentContainerStyle={{ paddingBottom: 110 }}
         extraData={{ bookmarks, notes, fontSize }}
         ListHeaderComponent={
           <View style={[styles.header, { borderBottomColor: colors.border }]}>
@@ -140,12 +142,7 @@ function Reader({ surah, startAyah }: { surah: Surah; startAyah: number | null }
                   },
                 ]}
               >
-                <HighlightedText
-                  text={basmala.data}
-                  surah={surah.number}
-                  ayah={0}
-                  highlightColor={colors.accent}
-                />
+                <HighlightedText text={basmala.data} surah={surah.number} ayah={0} />
               </Text>
             ) : null}
           </View>
@@ -161,6 +158,7 @@ function Reader({ surah, startAyah }: { surah: Surah; startAyah: number | null }
           />
         )}
       />
+      <MiniPlayer floating />
       <AyahActionsSheet ayah={selected} onClose={() => setSelected(null)} />
     </>
   );

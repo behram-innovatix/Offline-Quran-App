@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
+import { ReadingHistory } from '@/components/reading-history';
 import { StatusView } from '@/components/status-view';
 import { useThemeColors } from '@/components/theme';
 import { openSurah } from '@/content/navigation';
@@ -56,21 +57,24 @@ export default function SurahListScreen() {
       data={surahs.data}
       keyExtractor={(s) => String(s.number)}
       ListHeaderComponent={
-        lastRead && lastReadSurah ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => openSurah(lastRead.surah, lastRead.ayah)}
-            style={[styles.continueCard, { backgroundColor: colors.accent }]}
-          >
-            <Text style={[styles.continueTitle, { color: colors.accentText }]}>
-              {t('continueReading')}
-            </Text>
-            <Text style={{ color: colors.accentText }}>
-              {lastReadSurah.nameTransliterated} ·{' '}
-              {t('surahAyah', { surah: lastRead.surah, ayah: lastRead.ayah })}
-            </Text>
-          </Pressable>
-        ) : null
+        <>
+          <ReadingHistory layout="row" limit={10} />
+          {lastRead && lastReadSurah ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => openSurah(lastRead.surah, lastRead.ayah)}
+              style={[styles.continueCard, { backgroundColor: colors.accent }]}
+            >
+              <Text style={[styles.continueTitle, { color: colors.accentText }]}>
+                {t('continueReading')}
+              </Text>
+              <Text style={{ color: colors.accentText }}>
+                {lastReadSurah.nameTransliterated} ·{' '}
+                {t('surahAyah', { surah: lastRead.surah, ayah: lastRead.ayah })}
+              </Text>
+            </Pressable>
+          ) : null}
+        </>
       }
       renderItem={({ item }) => <SurahRow surah={item} onPress={() => openSurah(item.number)} />}
     />

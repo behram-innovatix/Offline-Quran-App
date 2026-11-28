@@ -51,3 +51,6 @@ pipeline/sources/
 # Forced-alignment Python environment and model cache (local only)
 pipeline/align/.venv/
 pipeline/align/work/
+
+# Full default recitation, cached at build time (verified against audio-manifest.json)
+.recitation-cache/

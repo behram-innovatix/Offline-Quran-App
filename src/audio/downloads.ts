@@ -4,12 +4,12 @@ import { create } from 'zustand';
 
 import { storage } from '@/store/storage';
 
-import { BUNDLED_AUDIO, BUNDLED_RECITER_ID } from './bundled-audio';
+import { bundledAudioUri } from './bundled-audio';
 import { RECITERS, getReciter, surahFileFor, type ReciterInfo } from './manifest';
 
-/** Metro asset id of a surah shipped inside the app, or null. */
-export function bundledAsset(reciterId: string, surah: number): number | null {
-  return reciterId === BUNDLED_RECITER_ID ? (BUNDLED_AUDIO[surah] ?? null) : null;
+/** URI of a surah built into the app, or null. */
+export function bundledAsset(reciterId: string, surah: number): string | null {
+  return bundledAudioUri(reciterId, surah);
 }
 
 /**

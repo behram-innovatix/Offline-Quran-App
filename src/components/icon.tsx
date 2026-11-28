@@ -22,6 +22,10 @@ const ICONS = {
   headphones: { ios: 'headphones', android: 'headphones' },
   close: { ios: 'xmark', android: 'close' },
   chevron: { ios: 'chevron.right', android: 'chevron_right' },
+  learn: { ios: 'graduationcap', android: 'school' },
+  chart: { ios: 'chart.bar', android: 'bar_chart' },
+  history: { ios: 'clock.arrow.circlepath', android: 'history_edu' },
+  quiz: { ios: 'questionmark.circle', android: 'quiz' },
 } as const satisfies Record<string, { ios: string; android: string }>;
 
 export type IconName = keyof typeof ICONS;

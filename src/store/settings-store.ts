@@ -17,7 +17,27 @@ export type HijriAdjust = (typeof HIJRI_ADJUSTMENTS)[number];
 export const PLAYBACK_RATES = [0.75, 1, 1.25, 1.5] as const;
 export type PlaybackRate = (typeof PLAYBACK_RATES)[number];
 
+/** One entry per surah: where the reader stopped, most recent first. */
+export interface HistoryEntry {
+  surah: number;
+  ayah: number;
+  at: number;
+}
+export const HISTORY_LIMIT = 30;
+
+/** Moves the surah to the front with its latest ayah; keeps one entry per surah. */
+export function pushHistory(
+  history: readonly HistoryEntry[],
+  ref: AyahRef,
+  at: number,
+): HistoryEntry[] {
+  const rest = history.filter((h) => h.surah !== ref.surah);
+  return [{ surah: ref.surah, ayah: ref.ayah, at }, ...rest].slice(0, HISTORY_LIMIT);
+}
+
 export interface SettingsState {
+  readingHistory: HistoryEntry[];
+  clearHistory: () => void;
   translation: TranslationChoice;
   /** null = follow the phone's language */
   interfaceLanguage: InterfaceLanguage | null;
@@ -45,6 +65,7 @@ type PersistedSettings = Pick<
   | 'reciterId'
   | 'playbackRate'
   | 'hijriAdjust'
+  | 'readingHistory'
 >;
 
 export const DEFAULT_SETTINGS: PersistedSettings = {
@@ -55,6 +76,7 @@ export const DEFAULT_SETTINGS: PersistedSettings = {
   reciterId: 'hudhaifi',
   playbackRate: 1,
   hijriAdjust: 0,
+  readingHistory: [],
 };
 
 /** Drops anything invalid from stored data (e.g. after an app update) and keeps the defaults. */
@@ -75,6 +97,18 @@ export function sanitizeSettings(stored: unknown): Partial<PersistedSettings> {
     out.playbackRate = s.playbackRate as PlaybackRate;
   if ((HIJRI_ADJUSTMENTS as readonly unknown[]).includes(s.hijriAdjust))
     out.hijriAdjust = s.hijriAdjust as HijriAdjust;
+  if (Array.isArray(s.readingHistory)) {
+    out.readingHistory = (s.readingHistory as unknown[])
+      .filter(
+        (h): h is HistoryEntry =>
+          typeof h === 'object' &&
+          h !== null &&
+          Number.isInteger((h as HistoryEntry).surah) &&
+          Number.isInteger((h as HistoryEntry).ayah) &&
+          typeof (h as HistoryEntry).at === 'number',
+      )
+      .slice(0, HISTORY_LIMIT);
+  }
   return out;
 }
 
@@ -85,7 +119,12 @@ export const useSettings = create<SettingsState>()(
       setTranslation: (translation) => set({ translation }),
       setInterfaceLanguage: (interfaceLanguage) => set({ interfaceLanguage }),
       setArabicFontSize: (arabicFontSize) => set({ arabicFontSize }),
-      setLastRead: (lastRead) => set({ lastRead }),
+      setLastRead: (lastRead) =>
+        set((s) => ({
+          lastRead,
+          readingHistory: pushHistory(s.readingHistory, lastRead, Date.now()),
+        })),
+      clearHistory: () => set({ readingHistory: [] }),
       setReciterId: (reciterId) => set({ reciterId }),
       setPlaybackRate: (playbackRate) => set({ playbackRate }),
       setHijriAdjust: (hijriAdjust) => set({ hijriAdjust }),
@@ -102,6 +141,7 @@ export const useSettings = create<SettingsState>()(
         reciterId: s.reciterId,
         playbackRate: s.playbackRate,
         hijriAdjust: s.hijriAdjust,
+        readingHistory: s.readingHistory,
       }),
       merge: (persisted, current) => ({ ...current, ...sanitizeSettings(persisted) }),
     },

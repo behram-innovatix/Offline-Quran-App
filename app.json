@@ -63,6 +63,7 @@
       ]
     },
     "plugins": [
+      ["./plugins/with-recitation-assets.js", { "reciter": "hudhaifi" }],
       "expo-router",
       [
         "expo-splash-screen",

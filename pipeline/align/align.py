@@ -50,8 +50,10 @@ BUNDLED_SURAHS = [1, 18, 36, 55, 56, 67, *range(78, 115)]
 SAMPLE_RATE = 16000
 CHUNK_SECONDS = 30
 PAD_SECONDS = 1
-# Skip surahs whose alignment table would need more memory than this (bytes, int8 backpointers).
-MAX_TABLE_BYTES = 8_000_000_000
+# Largest single-pass alignment table (frames x states). torchaudio's CPU forced_align indexes
+# this table with 32-bit integers and crashes (access violation) above ~2.1e9 cells, so stay well
+# below; longer surahs are aligned in chunks of whole ayahs.
+MAX_TABLE_BYTES = 1_500_000_000
 # Mean per-token probability below this is treated as a failed alignment.
 MIN_MEAN_PROB = 0.35
 

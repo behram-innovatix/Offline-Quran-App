@@ -563,6 +563,15 @@ async function main(): Promise<void> {
     insMeta.run('built_at', new Date().toISOString());
     insMeta.run('ayah_count', String(TOTAL_AYAHS));
     insMeta.run('surah_count', String(TOTAL_SURAHS));
+    // Words as written in the KFGQPC Uthmani text: whitespace-separated tokens that contain
+    // at least one Arabic letter (standalone pause marks are not words). Same rule as align.py.
+    const LETTER = /[ء-يٱ-ۓە]/;
+    const wordCount = hafs.ayahs.reduce(
+      (n, a) => n + a.text.split(/\s+/).filter((w) => LETTER.test(w)).length,
+      0,
+    );
+    insMeta.run('uthmani_word_count', String(wordCount));
+    console.log(`  ${wordCount} words in the Uthmani text`);
 
     const insSource = db.prepare(
       `INSERT INTO sources (id, title, publisher, version, url, license_name, license_url, license_terms, notice, sha256)

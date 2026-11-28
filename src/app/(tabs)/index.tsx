@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/components/card';
 import { HijriDateText } from '@/components/hijri-date-text';
+import { ReadingHistory } from '@/components/reading-history';
 import { Icon, type IconName } from '@/components/icon';
 import { QURAN_FONT_FAMILY, useThemeColors } from '@/components/theme';
 import { openSurah } from '@/content/navigation';
@@ -38,6 +39,7 @@ export default function HomeScreen() {
       </View>
       <NextPrayerCard />
       <ContinueReadingCard />
+      <ReadingHistory layout="list" limit={5} />
       <AyahOfTheDayCard />
       <Shortcuts />
     </ScrollView>

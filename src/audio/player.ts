@@ -52,13 +52,31 @@ async function ensureAudioMode(): Promise<void> {
   modeSet = true;
 }
 
+/** Resolves true once the player has loaded its source, false after 	imeoutMs. */
+function waitUntilLoaded(p: AudioPlayer, timeoutMs: number): Promise<boolean> {
+  if (p.isLoaded) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const sub = p.addListener('playbackStatusUpdate', (s) => {
+      if (s.isLoaded) {
+        clearTimeout(timer);
+        sub.remove();
+        resolve(true);
+      }
+    });
+    const timer = setTimeout(() => {
+      sub.remove();
+      resolve(p.isLoaded);
+    }, timeoutMs);
+  });
+}
+
 /** Where a surah would play from right now (null = needs the internet). */
 export function localSource(
   reciterId: string,
   surah: number,
 ): { source: AudioSource; kind: PlaySource } | null {
   const asset = bundledAsset(reciterId, surah);
-  if (asset !== null) return { source: asset, kind: 'bundled' };
+  if (asset !== null) return { source: { uri: asset }, kind: 'bundled' };
   const file = playableFile(reciterId, surah);
   if (file) return { source: { uri: file.uri }, kind: 'saved' };
   return null;
@@ -114,6 +132,13 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
     const current = get().nowPlaying;
     if (!current || current.reciterId !== reciterId || current.surah !== surah) {
       p.replace(local.source);
+      // A build without the built-in recitation (e.g. an older development build) cannot
+      // open asset:/// files: fall back to streaming instead of staying silent.
+      if (local.kind === 'bundled' && !(await waitUntilLoaded(p, 4000))) {
+        await ensureOnline();
+        local = { source: { uri: meta.url }, kind: 'stream' };
+        p.replace(local.source);
+      }
     }
     // Timings are only used with the exact recording they were made from.
     timings = surahTimings && surahTimings.audioSha256 === meta.sha256 ? surahTimings : null;
