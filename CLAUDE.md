@@ -122,6 +122,8 @@ A free, ad-free, fully offline Quran app for Android, published on Google Play. 
   - Jest: `jest.config.js` adds `@shopify/flash-list` and `nitro-core` to transformIgnorePatterns. `jest.setup.ts` mocks react-native-mmkv in memory, because its Nitro native module can't load in Jest.
   - `npx expo export --platform android` bundles successfully (3.3 MB JS + 26 MB DB asset).
   - Not yet done: no Bismillah header (it must come from a source file; KFGQPC fonts/glyphs to be checked) and no mushaf page view.
+- [x] Step 9 (2026-11-28): lint, typecheck (app + pipeline) and 41 tests pass. `npm audit`: 22 moderate, 0 high/critical, from 2 root advisories, `minimatch` (GHSA-g3hv-75wg-m249) and `glob` (AbortSignal bypass). Both are in dev/build tooling (jest, @expo/fingerprint) and do not run in the app on the phone. `npm audit fix --force` would downgrade Expo to SDK 52, so **do not run it**. Re-check after Expo/Jest updates.
+- [ ] Step 10: `eas.json` is prepared (development = dev-client APK, preview = internal APK, production = AAB). The user still needs to: `npx eas-cli@latest login` (their Expo account), `npx eas-cli@latest init` (links the project and adds `extra.eas.projectId` to app.json), then the builds. Expo Go cannot run this app because react-native-mmkv/Nitro are not in Expo Go, so a development build is required.
 - [x] Step 8: Credits screen (`src/app/credits.tsx`). Built from the DB `sources` table: title, publisher/translator, version, license, terms, the Tanzil notice verbatim, and a homepage link (tanzil.net, quranenc.com). Also lists the open-source software.
 
 ## Decisions log
