@@ -1,4 +1,4 @@
-import { useColorScheme } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 
 import { amber, emerald, rose, zinc } from './palette';
 
@@ -63,5 +63,11 @@ export function useThemeColors(): ThemeColors {
   return useColorScheme() === 'dark' ? dark : light;
 }
 
-/** Font family of the embedded KFGQPC Uthmanic Script Hafs font (file name without extension). */
-export const QURAN_FONT_FAMILY = 'Hafs_20';
+/**
+ * Font family of the embedded KFGQPC Uthmanic Script Hafs font.
+ * Android refers to an embedded font by its file name; iOS by its PostScript name, which in
+ * this font file is 'KFGQPCHAFSUthmanicScript-Regula' (truncated as published; read from the
+ * font's name table).
+ */
+export const QURAN_FONT_FAMILY =
+  Platform.select({ ios: 'KFGQPCHAFSUthmanicScript-Regula', default: 'Hafs_20' }) ?? 'Hafs_20';
