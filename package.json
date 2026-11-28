@@ -74,7 +74,8 @@
     "check": "npm run lint && npm run typecheck && npm test",
     "pipeline:fetch": "tsx pipeline/src/fetch.ts",
     "pipeline:build": "tsx pipeline/src/build.ts",
-    "pipeline:typecheck": "tsc --noEmit -p pipeline"
+    "pipeline:typecheck": "tsc --noEmit -p pipeline",
+    "pipeline:audio": "tsx pipeline/src/audio-manifest.ts"
   },
   "private": true
 }

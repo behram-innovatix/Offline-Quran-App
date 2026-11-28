@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { AUDIO_LICENSE, RECITERS } from '@/audio/manifest';
 import { StatusView } from '@/components/status-view';
 import { useThemeColors } from '@/components/theme';
 import type { ContentSource } from '@/content/types';
@@ -25,6 +26,22 @@ export default function CreditsScreen() {
       <Text style={{ color: colors.text, lineHeight: 22 }}>{t('creditsIntro')}</Text>
       {sources.data.map((s) => (
         <SourceCard key={s.id} source={s} />
+      ))}
+      {RECITERS.map((r) => (
+        <SourceCard
+          key={r.id}
+          source={{
+            id: `audio-${r.id}`,
+            title: `${r.nameEnglish} (${r.nameArabic})`,
+            publisher: r.sourceNote,
+            version: 'Hafs',
+            url: 'https://www.mp3quran.net',
+            licenseName: AUDIO_LICENSE.name,
+            licenseUrl: AUDIO_LICENSE.url,
+            licenseTerms: AUDIO_LICENSE.terms,
+            notice: null,
+          }}
+        />
       ))}
       <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <Text style={[styles.title, { color: colors.text }]}>{t('softwareTitle')}</Text>

@@ -11,21 +11,28 @@ export type InterfaceLanguage = 'en' | 'ar';
 export const ARABIC_FONT_SIZES = { small: 24, medium: 30, large: 38 } as const;
 export type ArabicFontSize = keyof typeof ARABIC_FONT_SIZES;
 
+export const PLAYBACK_RATES = [0.75, 1, 1.25, 1.5] as const;
+export type PlaybackRate = (typeof PLAYBACK_RATES)[number];
+
 export interface SettingsState {
   translation: TranslationChoice;
   /** null = follow the phone's language */
   interfaceLanguage: InterfaceLanguage | null;
   arabicFontSize: ArabicFontSize;
   lastRead: AyahRef | null;
+  reciterId: string;
+  playbackRate: PlaybackRate;
   setTranslation: (choice: TranslationChoice) => void;
   setInterfaceLanguage: (language: InterfaceLanguage | null) => void;
   setArabicFontSize: (size: ArabicFontSize) => void;
   setLastRead: (ref: AyahRef) => void;
+  setReciterId: (id: string) => void;
+  setPlaybackRate: (rate: PlaybackRate) => void;
 }
 
 type PersistedSettings = Pick<
   SettingsState,
-  'translation' | 'interfaceLanguage' | 'arabicFontSize' | 'lastRead'
+  'translation' | 'interfaceLanguage' | 'arabicFontSize' | 'lastRead' | 'reciterId' | 'playbackRate'
 >;
 
 export const DEFAULT_SETTINGS: PersistedSettings = {
@@ -33,6 +40,8 @@ export const DEFAULT_SETTINGS: PersistedSettings = {
   interfaceLanguage: null,
   arabicFontSize: 'medium',
   lastRead: null,
+  reciterId: 'hudhaifi',
+  playbackRate: 1,
 };
 
 /** Drops anything invalid from stored data (e.g. after an app update) and keeps the defaults. */
@@ -48,6 +57,9 @@ export function sanitizeSettings(stored: unknown): Partial<PersistedSettings> {
   const lr = s.lastRead as Record<string, unknown> | null | undefined;
   if (lr && Number.isInteger(lr.surah) && Number.isInteger(lr.ayah))
     out.lastRead = { surah: lr.surah as number, ayah: lr.ayah as number };
+  if (typeof s.reciterId === 'string' && s.reciterId.length > 0) out.reciterId = s.reciterId;
+  if ((PLAYBACK_RATES as readonly unknown[]).includes(s.playbackRate))
+    out.playbackRate = s.playbackRate as PlaybackRate;
   return out;
 }
 
@@ -59,6 +71,8 @@ export const useSettings = create<SettingsState>()(
       setInterfaceLanguage: (interfaceLanguage) => set({ interfaceLanguage }),
       setArabicFontSize: (arabicFontSize) => set({ arabicFontSize }),
       setLastRead: (lastRead) => set({ lastRead }),
+      setReciterId: (reciterId) => set({ reciterId }),
+      setPlaybackRate: (playbackRate) => set({ playbackRate }),
     }),
     {
       name: 'settings',
@@ -69,6 +83,8 @@ export const useSettings = create<SettingsState>()(
         interfaceLanguage: s.interfaceLanguage,
         arabicFontSize: s.arabicFontSize,
         lastRead: s.lastRead,
+        reciterId: s.reciterId,
+        playbackRate: s.playbackRate,
       }),
       merge: (persisted, current) => ({ ...current, ...sanitizeSettings(persisted) }),
     },

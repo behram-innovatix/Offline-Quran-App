@@ -6,6 +6,7 @@ import { toArabicIndicDigits } from '@/content/ayah-lookup';
 import { TRANSLATION_DIRECTION } from '@/content/translations';
 import type { AyahWithTranslation, TranslationId } from '@/content/types';
 
+import { Icon } from './icon';
 import { QURAN_FONT_FAMILY, useThemeColors } from './theme';
 
 interface Props {
@@ -13,13 +14,24 @@ interface Props {
   /** Which translation the row shows (null = off). */
   edition: TranslationId | null;
   arabicFontSize: number;
+  bookmarked?: boolean;
+  hasNote?: boolean;
+  /** Long-press opens the ayah actions (bookmark, note). */
+  onLongPress?: (ayah: AyahWithTranslation) => void;
 }
 
 /**
  * One ayah: the KFGQPC Uthmani text (unchanged, in the KFGQPC font), its number
  * marker, and optionally the translation line with its footnotes.
  */
-export function AyahRow({ ayah, edition, arabicFontSize }: Props) {
+export function AyahRow({
+  ayah,
+  edition,
+  arabicFontSize,
+  bookmarked = false,
+  hasNote = false,
+  onLongPress,
+}: Props) {
   const { t } = useTranslation();
   const colors = useThemeColors();
   // Resets when FlashList recycles this row for another ayah.
@@ -27,10 +39,21 @@ export function AyahRow({ ayah, edition, arabicFontSize }: Props) {
   const translationDirection = edition ? TRANSLATION_DIRECTION[edition] : 'ltr';
 
   return (
-    <View
+    <Pressable
+      onLongPress={onLongPress ? () => onLongPress(ayah) : undefined}
+      delayLongPress={350}
+      accessibilityHint={
+        onLongPress ? t('ayahActions', { surah: ayah.surah, ayah: ayah.ayah }) : undefined
+      }
       style={[styles.container, { borderBottomColor: colors.border }]}
       testID={`ayah-${ayah.surah}-${ayah.ayah}`}
     >
+      {bookmarked || hasNote ? (
+        <View style={styles.markers}>
+          {bookmarked ? <Icon name="bookmark" color={colors.accent} size={16} /> : null}
+          {hasNote ? <Icon name="note" color={colors.accent} size={16} /> : null}
+        </View>
+      ) : null}
       <Text
         style={[
           styles.arabic,
@@ -94,7 +117,7 @@ export function AyahRow({ ayah, edition, arabicFontSize }: Props) {
           ) : null}
         </View>
       ) : null}
-    </View>
+    </Pressable>
   );
 }
 
@@ -108,6 +131,7 @@ const styles = StyleSheet.create({
     writingDirection: 'rtl',
     textAlign: 'right',
   },
+  markers: { flexDirection: 'row', gap: 6, marginBottom: 4 },
   meta: {
     fontSize: 12,
     marginTop: 4,

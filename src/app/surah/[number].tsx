@@ -1,17 +1,20 @@
 import { FlashList, type ViewToken } from '@shopify/flash-list';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { AudioBar } from '@/components/audio-bar';
+import { AyahActionsSheet } from '@/components/ayah-actions-sheet';
 import { AyahRow } from '@/components/ayah-row';
 import { StatusView } from '@/components/status-view';
-import { useThemeColors } from '@/components/theme';
+import { QURAN_FONT_FAMILY, useThemeColors } from '@/components/theme';
 import { TranslationPicker } from '@/components/translation-picker';
 import { parseAyahNumber, parseSurahNumber } from '@/content/ayah-lookup';
 import type { AyahWithTranslation, Surah, TranslationId } from '@/content/types';
-import { getAyahs, getSurah } from '@/db/content-db';
+import { getAyahs, getBasmala, getSurah, showsBasmalaHeader } from '@/db/content-db';
 import { useQuery } from '@/db/use-query';
+import { useUserData } from '@/db/user-db';
 import { ARABIC_FONT_SIZES, useSettings } from '@/store/settings-store';
 
 const VIEWABILITY = { itemVisiblePercentThreshold: 50 };
@@ -42,9 +45,16 @@ function Reader({ surah, startAyah }: { surah: Surah; startAyah: number | null }
   const translation = useSettings((s) => s.translation);
   const fontSize = ARABIC_FONT_SIZES[useSettings((s) => s.arabicFontSize)];
   const setLastRead = useSettings((s) => s.setLastRead);
+  const bookmarks = useUserData((s) => s.bookmarks);
+  const notes = useUserData((s) => s.notes);
+  const [selected, setSelected] = useState<AyahWithTranslation | null>(null);
   const edition: TranslationId | null = translation === 'off' ? null : translation;
 
   const ayahs = useQuery((db) => getAyahs(db, surah.number, edition), [surah.number, edition]);
+  const basmala = useQuery(
+    (db) => (showsBasmalaHeader(surah.number) ? getBasmala(db) : Promise.resolve(null)),
+    [surah.number],
+  );
 
   // Remember the first ayah that is mostly on screen as the last-read position.
   const surahNumber = surah.number;
@@ -86,24 +96,49 @@ function Reader({ surah, startAyah }: { surah: Surah; startAyah: number | null }
         initialScrollIndex={startAyah ? startAyah - 1 : undefined}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={VIEWABILITY}
+        extraData={{ bookmarks, notes, fontSize }}
         ListHeaderComponent={
           <View style={[styles.header, { borderBottomColor: colors.border }]}>
             <Text style={[styles.surahName, { color: colors.text }]}>{surah.nameArabic}</Text>
             <Text style={{ color: colors.textMuted, textAlign: 'center' }}>
               {surah.nameEnglish} · {t('ayahCount', { count: surah.ayahCount })}
             </Text>
+            <AudioBar surah={surah.number} surahName={surah.nameTransliterated} />
             <View style={styles.picker}>
               <Text style={[styles.pickerLabel, { color: colors.textMuted }]}>
                 {t('translation')}
               </Text>
               <TranslationPicker />
             </View>
+            {basmala.status === 'ready' && basmala.data ? (
+              <Text
+                style={[
+                  styles.basmala,
+                  {
+                    color: colors.text,
+                    fontFamily: QURAN_FONT_FAMILY,
+                    fontSize: fontSize * 0.9,
+                    lineHeight: fontSize * 1.8,
+                  },
+                ]}
+              >
+                {basmala.data}
+              </Text>
+            ) : null}
           </View>
         }
         renderItem={({ item }) => (
-          <AyahRow ayah={item} edition={edition} arabicFontSize={fontSize} />
+          <AyahRow
+            ayah={item}
+            edition={edition}
+            arabicFontSize={fontSize}
+            bookmarked={bookmarks.has(item.id)}
+            hasNote={notes.has(item.id)}
+            onLongPress={setSelected}
+          />
         )}
       />
+      <AyahActionsSheet ayah={selected} onClose={() => setSelected(null)} />
     </>
   );
 }
@@ -117,4 +152,5 @@ const styles = StyleSheet.create({
   surahName: { fontSize: 28, textAlign: 'center', writingDirection: 'rtl' },
   picker: { marginTop: 12, gap: 8 },
   pickerLabel: { fontSize: 13 },
+  basmala: { textAlign: 'center', writingDirection: 'rtl', marginTop: 16 },
 });

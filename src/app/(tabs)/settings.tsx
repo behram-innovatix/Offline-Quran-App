@@ -49,6 +49,23 @@ export default function SettingsScreen() {
         />
       </Section>
 
+      <Section title={t('recitations')}>
+        <Link href="/recitations" asChild>
+          <Pressable accessibilityRole="button" style={styles.linkButton}>
+            <Text style={{ color: colors.accent, fontSize: 16, fontWeight: '600' }}>
+              {t('reciter')} · {t('download')}
+            </Text>
+          </Pressable>
+        </Link>
+        <Link href="/bookmarks" asChild>
+          <Pressable accessibilityRole="button" style={styles.linkButton}>
+            <Text style={{ color: colors.accent, fontSize: 16, fontWeight: '600' }}>
+              {t('bookmarksAndNotes')}
+            </Text>
+          </Pressable>
+        </Link>
+      </Section>
+
       <Section title={t('about')}>
         <Text style={{ color: colors.text, lineHeight: 22 }}>{t('aboutText')}</Text>
         <Link href="/credits" asChild>

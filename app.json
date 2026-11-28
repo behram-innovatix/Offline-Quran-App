@@ -7,20 +7,14 @@
     "icon": "./assets/images/icon.png",
     "scheme": "quranoffline",
     "userInterfaceStyle": "automatic",
-    "platforms": [
-      "android",
-      "ios"
-    ],
+    "platforms": ["android", "ios"],
     "ios": {
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.innovatixsystems.quranoffline",
       "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "CFBundleLocalizations": [
-          "en",
-          "ar"
-        ]
+        "CFBundleLocalizations": ["en", "ar"]
       }
     },
     "android": {
@@ -82,9 +76,7 @@
       [
         "expo-font",
         {
-          "fonts": [
-            "./assets/fonts/Hafs_20.ttf"
-          ]
+          "fonts": ["./assets/fonts/Hafs_20.ttf"]
         }
       ],
       [
@@ -101,10 +93,7 @@
         "expo-localization",
         {
           "supportsRTL": true,
-          "supportedLocales": [
-            "en",
-            "ar"
-          ]
+          "supportedLocales": ["en", "ar"]
         }
       ],
       [

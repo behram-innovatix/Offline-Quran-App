@@ -100,6 +100,52 @@ export async function getAyahs(
   }));
 }
 
+/** One ayah by its global id (1 to 6236), with the chosen translation. */
+export async function getAyahById(
+  db: SQLiteDatabase,
+  id: number,
+  edition: TranslationId | null,
+): Promise<AyahWithTranslation | null> {
+  const r = await db.getFirstAsync<AyahRow>(
+    `SELECT a.id, a.surah, a.ayah, a.text_uthmani, a.page, a.juz, a.sajda,
+            t.text AS translation, t.footnotes
+       FROM ayahs a
+       LEFT JOIN translations t ON t.ayah_id = a.id AND t.edition_id = ?
+      WHERE a.id = ?`,
+    edition,
+    id,
+  );
+  return r
+    ? {
+        id: r.id,
+        surah: r.surah,
+        ayah: r.ayah,
+        textUthmani: r.text_uthmani,
+        page: r.page,
+        juz: r.juz,
+        sajda: r.sajda,
+        translation: r.translation,
+        footnotes: r.footnotes,
+      }
+    : null;
+}
+
+/**
+ * The basmala shown above surahs: the KFGQPC text of ayah 1:1 (global id 1),
+ * which is the basmala in the Hafs count. Read from the source, never typed.
+ */
+export async function getBasmala(db: SQLiteDatabase): Promise<string | null> {
+  const r = await db.getFirstAsync<{ text_uthmani: string }>(
+    'SELECT text_uthmani FROM ayahs WHERE id = 1',
+  );
+  return r?.text_uthmani ?? null;
+}
+
+/** Surahs that show the basmala as a header: all except Al-Fatiha (it is ayah 1) and At-Tawbah. */
+export function showsBasmalaHeader(surah: number): boolean {
+  return surah !== 1 && surah !== 9;
+}
+
 export async function getTranslationEditions(db: SQLiteDatabase): Promise<TranslationEdition[]> {
   return db.getAllAsync<TranslationEdition>(
     'SELECT id, title, translator, version FROM translation_editions ORDER BY id',

@@ -3,17 +3,32 @@ import '@/i18n';
 import { Stack } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { useDownloads } from '@/audio/downloads';
 import { useThemeColors } from '@/components/theme';
 import { CONTENT_DB_ASSET, CONTENT_DB_NAME } from '@/db/content-db';
+import { useUserData } from '@/db/user-db';
 import { useInterfaceLanguage } from '@/i18n/use-interface-language';
+import { configureNotificationHandler } from '@/prayer/adhan-notifications';
+import { useAdhanScheduler } from '@/prayer/use-adhan-scheduler';
+
+configureNotificationHandler();
 
 export default function RootLayout() {
   const { rtl } = useInterfaceLanguage();
   const { t } = useTranslation();
   const colors = useThemeColors();
+  const loadUserData = useUserData((s) => s.load);
+  const refreshDownloads = useDownloads((s) => s.refresh);
+  useAdhanScheduler();
+
+  useEffect(() => {
+    void loadUserData().catch(() => undefined);
+    refreshDownloads();
+  }, [loadUserData, refreshDownloads]);
 
   return (
     <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: colors.background }}>
@@ -27,9 +42,12 @@ export default function RootLayout() {
             contentStyle: { backgroundColor: colors.background },
           }}
         >
-          <Stack.Screen name="index" options={{ title: t('appName') }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="surah/[number]" options={{ title: '' }} />
-          <Stack.Screen name="settings" options={{ title: t('settings') }} />
+          <Stack.Screen name="search" options={{ title: t('search') }} />
+          <Stack.Screen name="bookmarks" options={{ title: t('bookmarksAndNotes') }} />
+          <Stack.Screen name="location" options={{ title: t('chooseCity') }} />
+          <Stack.Screen name="recitations" options={{ title: t('recitations') }} />
           <Stack.Screen name="credits" options={{ title: t('credits') }} />
         </Stack>
       </SQLiteProvider>

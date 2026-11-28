@@ -1,87 +1,79 @@
 import { FlashList } from '@shopify/flash-list';
-import { Link, Stack, router } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
+import { useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { StatusView } from '@/components/status-view';
 import { useThemeColors } from '@/components/theme';
+import { openSurah } from '@/content/navigation';
 import type { Surah } from '@/content/types';
 import { getSurahs } from '@/db/content-db';
 import { useQuery } from '@/db/use-query';
 import { useSettings } from '@/store/settings-store';
 
-/** Home: the list of 114 surahs, with a "Continue reading" card when there is a last-read position. */
+/** The list of 114 surahs, with a "Continue reading" card when there is a last-read position. */
 export default function SurahListScreen() {
   const { t } = useTranslation();
   const colors = useThemeColors();
+  const navigation = useNavigation();
   const surahs = useQuery(getSurahs, []);
   const lastRead = useSettings((s) => s.lastRead);
 
-  const header = (
-    <Stack.Screen
-      options={{
-        headerRight: () => (
-          <Link href="/settings" asChild>
-            <Pressable accessibilityRole="button" hitSlop={10}>
-              <Text style={{ color: colors.accent, fontSize: 16 }}>{t('settings')}</Text>
-            </Pressable>
-          </Link>
-        ),
-      }}
-    />
-  );
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <View style={styles.headerButtons}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('search')}
+            hitSlop={10}
+            onPress={() => router.push('/search')}
+          >
+            <Icon name="search" color={colors.accent} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('bookmarks')}
+            hitSlop={10}
+            onPress={() => router.push('/bookmarks')}
+          >
+            <Icon name="bookmark" color={colors.accent} />
+          </Pressable>
+        </View>
+      ),
+    });
+  }, [navigation, colors.accent, t]);
 
-  if (surahs.status === 'loading') {
-    return (
-      <>
-        {header}
-        <StatusView loading message={t('loading')} />
-      </>
-    );
-  }
-  if (surahs.status === 'error') {
-    return (
-      <>
-        {header}
-        <StatusView message={t('loadError')} />
-      </>
-    );
-  }
+  if (surahs.status === 'loading') return <StatusView loading message={t('loading')} />;
+  if (surahs.status === 'error') return <StatusView message={t('loadError')} />;
 
   const lastReadSurah = lastRead ? surahs.data.find((s) => s.number === lastRead.surah) : undefined;
 
-  const openSurah = (surah: number, ayah?: number) =>
-    router.push({
-      pathname: '/surah/[number]',
-      params: ayah ? { number: String(surah), ayah: String(ayah) } : { number: String(surah) },
-    });
-
   return (
-    <>
-      {header}
-      <FlashList
-        data={surahs.data}
-        keyExtractor={(s) => String(s.number)}
-        ListHeaderComponent={
-          lastRead && lastReadSurah ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => openSurah(lastRead.surah, lastRead.ayah)}
-              style={[styles.continueCard, { backgroundColor: colors.accent }]}
-            >
-              <Text style={[styles.continueTitle, { color: colors.accentText }]}>
-                {t('continueReading')}
-              </Text>
-              <Text style={{ color: colors.accentText }}>
-                {lastReadSurah.nameTransliterated} ·{' '}
-                {t('surahAyah', { surah: lastRead.surah, ayah: lastRead.ayah })}
-              </Text>
-            </Pressable>
-          ) : null
-        }
-        renderItem={({ item }) => <SurahRow surah={item} onPress={() => openSurah(item.number)} />}
-      />
-    </>
+    <FlashList
+      data={surahs.data}
+      keyExtractor={(s) => String(s.number)}
+      ListHeaderComponent={
+        lastRead && lastReadSurah ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => openSurah(lastRead.surah, lastRead.ayah)}
+            style={[styles.continueCard, { backgroundColor: colors.accent }]}
+          >
+            <Text style={[styles.continueTitle, { color: colors.accentText }]}>
+              {t('continueReading')}
+            </Text>
+            <Text style={{ color: colors.accentText }}>
+              {lastReadSurah.nameTransliterated} ·{' '}
+              {t('surahAyah', { surah: lastRead.surah, ayah: lastRead.ayah })}
+            </Text>
+          </Pressable>
+        ) : null
+      }
+      renderItem={({ item }) => <SurahRow surah={item} onPress={() => openSurah(item.number)} />}
+    />
   );
 }
 
@@ -112,6 +104,7 @@ function SurahRow({ surah, onPress }: { surah: Surah; onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
+  headerButtons: { flexDirection: 'row', gap: 18, marginHorizontal: 16 },
   continueCard: {
     margin: 16,
     padding: 16,
