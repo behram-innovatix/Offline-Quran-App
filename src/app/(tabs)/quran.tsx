@@ -1,10 +1,9 @@
 import { FlashList } from '@shopify/flash-list';
-import { router, useNavigation } from 'expo-router';
-import { useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Icon } from '@/components/icon';
+import { raised } from '@/components/card';
+import { PressableScale } from '@/components/pressable-scale';
 import { ReadingHistory } from '@/components/reading-history';
 import { StatusView } from '@/components/status-view';
 import { useThemeColors } from '@/components/theme';
@@ -18,34 +17,8 @@ import { useSettings } from '@/store/settings-store';
 export default function SurahListScreen() {
   const { t } = useTranslation();
   const colors = useThemeColors();
-  const navigation = useNavigation();
   const surahs = useQuery(getSurahs, []);
   const lastRead = useSettings((s) => s.lastRead);
-
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      headerRight: () => (
-        <View style={styles.headerButtons}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('search')}
-            hitSlop={10}
-            onPress={() => router.push('/search')}
-          >
-            <Icon name="search" color={colors.accent} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('bookmarks')}
-            hitSlop={10}
-            onPress={() => router.push('/bookmarks')}
-          >
-            <Icon name="bookmark" color={colors.accent} />
-          </Pressable>
-        </View>
-      ),
-    });
-  }, [navigation, colors.accent, t]);
 
   if (surahs.status === 'loading') return <StatusView loading message={t('loading')} />;
   if (surahs.status === 'error') return <StatusView message={t('loadError')} />;
@@ -58,7 +31,9 @@ export default function SurahListScreen() {
       keyExtractor={(s) => String(s.number)}
       ListHeaderComponent={
         <>
-          <ReadingHistory layout="row" limit={10} />
+          <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
+            <ReadingHistory layout="row" limit={10} />
+          </View>
           {lastRead && lastReadSurah ? (
             <Pressable
               accessibilityRole="button"
@@ -85,13 +60,18 @@ function SurahRow({ surah, onPress }: { surah: Surah; onPress: () => void }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       onPress={onPress}
-      style={[styles.row, { borderBottomColor: colors.border }]}
+      scaleTo={0.98}
+      style={[
+        styles.row,
+        { backgroundColor: colors.card, borderColor: colors.border },
+        raised(colors.shadow),
+      ]}
     >
       <View style={[styles.number, { backgroundColor: colors.chip }]}>
-        <Text style={{ color: colors.text, fontWeight: '600' }}>{surah.number}</Text>
+        <Text style={{ color: colors.accent, fontWeight: '800' }}>{surah.number}</Text>
       </View>
       <View style={styles.names}>
         <Text style={[styles.transliterated, { color: colors.text }]}>
@@ -103,12 +83,11 @@ function SurahRow({ surah, onPress }: { surah: Surah; onPress: () => void }) {
         </Text>
       </View>
       <Text style={[styles.arabicName, { color: colors.text }]}>{surah.nameArabic}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
-  headerButtons: { flexDirection: 'row', gap: 18, marginHorizontal: 16 },
   continueCard: {
     margin: 16,
     padding: 16,
@@ -119,9 +98,12 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    marginHorizontal: 14,
+    marginVertical: 5,
+    paddingHorizontal: 14,
     paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderRadius: 18,
+    borderWidth: StyleSheet.hairlineWidth,
     gap: 12,
   },
   number: {

@@ -26,6 +26,10 @@ const ICONS = {
   chart: { ios: 'chart.bar', android: 'bar_chart' },
   history: { ios: 'clock.arrow.circlepath', android: 'history_edu' },
   quiz: { ios: 'questionmark.circle', android: 'quiz' },
+  sun: { ios: 'sun.max', android: 'light_mode' },
+  moon: { ios: 'moon', android: 'dark_mode' },
+  autoTheme: { ios: 'circle.lefthalf.filled', android: 'brightness_auto' },
+  sparkle: { ios: 'sparkles', android: 'auto_awesome' },
 } as const satisfies Record<string, { ios: string; android: string }>;
 
 export type IconName = keyof typeof ICONS;

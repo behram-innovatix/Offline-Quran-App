@@ -7,7 +7,8 @@ import { useQuery } from '@/db/use-query';
 import { useSettings } from '@/store/settings-store';
 import { useNow } from '@/utils/use-now';
 
-import { Card } from './card';
+import { Card, raised } from './card';
+import { PressableScale } from './pressable-scale';
 import { useThemeColors } from './theme';
 
 /** 'just now' / '5 min ago' / '3 h ago' / '2 d ago' as i18n key + count. */
@@ -52,17 +53,21 @@ export function ReadingHistory({ layout, limit }: { layout: 'list' | 'row'; limi
           contentContainerStyle={styles.row}
         >
           {items.map((h) => (
-            <Pressable
+            <PressableScale
               key={h.surah}
               accessibilityRole="button"
               onPress={() => openSurah(h.surah, h.ayah)}
-              style={[styles.chip, { backgroundColor: colors.card, borderColor: colors.border }]}
+              style={[
+                styles.chip,
+                { backgroundColor: colors.card, borderColor: colors.border },
+                raised(colors.shadow),
+              ]}
             >
               <Text style={{ color: colors.text, fontWeight: '600' }}>{name(h.surah)}</Text>
               <Text style={{ color: colors.textMuted, fontSize: 12 }}>
                 {t('surahAyah', { surah: h.surah, ayah: h.ayah })}
               </Text>
-            </Pressable>
+            </PressableScale>
           ))}
         </ScrollView>
       </View>
@@ -100,13 +105,13 @@ export function ReadingHistory({ layout, limit }: { layout: 'list' | 'row'; limi
 }
 
 const styles = StyleSheet.create({
-  rowWrap: { paddingTop: 12, gap: 8 },
-  rowTitle: { paddingHorizontal: 16, fontSize: 13, fontWeight: '600', textTransform: 'uppercase' },
-  row: { paddingHorizontal: 16, gap: 10 },
+  rowWrap: { gap: 8 },
+  rowTitle: { fontSize: 13, fontWeight: '600', textTransform: 'uppercase' },
+  row: { gap: 10, paddingVertical: 6, paddingHorizontal: 2 },
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 16,
     borderWidth: StyleSheet.hairlineWidth,
     gap: 2,
   },

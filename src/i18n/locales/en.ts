@@ -177,6 +177,13 @@ export const en = {
   hijriAdjustmentHint: 'Move the Hijri date if your local moon sighting differs.',
   daysAdjust: '{{days}} d',
   learn: 'Learn',
+  appearance: 'Appearance',
+  themeSystem: 'Auto',
+  themeLight: 'Light',
+  themeDark: 'Dark',
+  todaysQuestion: 'Today’s question',
+  comeBackTomorrow: 'A new question every day.',
+  playFullQuiz: 'Play the full quiz',
   learnIntro: 'Discover the Quran: its structure, its history, and test what you know.',
   quranAtAGlance: 'Quran at a glance',
   quranAtAGlanceHint:

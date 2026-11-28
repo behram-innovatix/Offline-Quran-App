@@ -1,7 +1,8 @@
 import { Link } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
+import { Card } from '@/components/card';
 import { ChoiceChips } from '@/components/choice-chips';
 import { HijriDateText } from '@/components/hijri-date-text';
 import { useThemeColors } from '@/components/theme';
@@ -11,6 +12,7 @@ import {
   useSettings,
   type ArabicFontSize,
   type HijriAdjust,
+  type ThemeMode,
 } from '@/store/settings-store';
 
 type LanguageChoice = 'phone' | 'en' | 'ar';
@@ -23,10 +25,25 @@ export default function SettingsScreen() {
   const arabicFontSize = useSettings((s) => s.arabicFontSize);
   const setArabicFontSize = useSettings((s) => s.setArabicFontSize);
   const hijriAdjust = useSettings((s) => s.hijriAdjust);
+  const themeMode = useSettings((s) => s.themeMode);
+  const setThemeMode = useSettings((s) => s.setThemeMode);
   const setHijriAdjust = useSettings((s) => s.setHijriAdjust);
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
+      <Section title={t('appearance')}>
+        <ChoiceChips<ThemeMode>
+          accessibilityLabel={t('appearance')}
+          choices={[
+            { value: 'system', label: t('themeSystem') },
+            { value: 'light', label: t('themeLight') },
+            { value: 'dark', label: t('themeDark') },
+          ]}
+          selected={themeMode}
+          onSelect={setThemeMode}
+        />
+      </Section>
+
       <Section title={t('translation')}>
         <TranslationPicker />
       </Section>
@@ -103,13 +120,7 @@ export default function SettingsScreen() {
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  const colors = useThemeColors();
-  return (
-    <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
-      <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>{title}</Text>
-      {children}
-    </View>
-  );
+  return <Card title={title}>{children}</Card>;
 }
 
 const styles = StyleSheet.create({

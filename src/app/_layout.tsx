@@ -5,7 +5,7 @@ import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Appearance, View } from 'react-native';
 
 import { useDownloads } from '@/audio/downloads';
 import { useThemeColors } from '@/components/theme';
@@ -13,6 +13,7 @@ import { CONTENT_DB_ASSET, CONTENT_DB_NAME } from '@/db/content-db';
 import { useUserData } from '@/db/user-db';
 import { useInterfaceLanguage } from '@/i18n/use-interface-language';
 import { configureNotificationHandler } from '@/prayer/adhan-notifications';
+import { useSettings } from '@/store/settings-store';
 import { useAdhanScheduler } from '@/prayer/use-adhan-scheduler';
 
 configureNotificationHandler();
@@ -24,6 +25,12 @@ export default function RootLayout() {
   const loadUserData = useUserData((s) => s.load);
   const refreshDownloads = useDownloads((s) => s.refresh);
   useAdhanScheduler();
+  const themeMode = useSettings((s) => s.themeMode);
+
+  // Light / dark / follow the phone, applied app-wide (including native controls).
+  useEffect(() => {
+    Appearance.setColorScheme(themeMode === 'system' ? 'unspecified' : themeMode);
+  }, [themeMode]);
 
   useEffect(() => {
     void loadUserData().catch(() => undefined);
@@ -37,7 +44,10 @@ export default function RootLayout() {
       <SQLiteProvider databaseName={CONTENT_DB_NAME} assetSource={{ assetId: CONTENT_DB_ASSET }}>
         <Stack
           screenOptions={{
-            headerStyle: { backgroundColor: colors.card },
+            headerStyle: { backgroundColor: colors.background },
+            headerShadowVisible: false,
+            headerTitleStyle: { fontWeight: '700' },
+            animation: 'slide_from_right',
             headerTintColor: colors.text,
             contentStyle: { backgroundColor: colors.background },
           }}

@@ -1,4 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { PressableScale } from './pressable-scale';
 
 import { useThemeColors } from './theme';
 
@@ -27,7 +29,7 @@ export function ChoiceChips<T extends string>({
       {choices.map((c) => {
         const isSelected = c.value === selected;
         return (
-          <Pressable
+          <PressableScale
             key={c.value}
             accessibilityRole="radio"
             accessibilityState={{ checked: isSelected }}
@@ -37,7 +39,7 @@ export function ChoiceChips<T extends string>({
             <Text style={{ color: isSelected ? colors.accentText : colors.text, fontSize: 14 }}>
               {c.label}
             </Text>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>

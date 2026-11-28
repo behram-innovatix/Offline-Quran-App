@@ -160,6 +160,15 @@ The user asked not to be asked for permission: implement directly.
 - **Reading history:** `readingHistory` in the settings store (one entry per surah, latest ayah, max 30, `pushHistory`). Shown in `reading-history.tsx` on Home (list) and the Quran tab (row).
 - **Learn tab** (`(tabs)/learn.tsx`): `learn/facts` (interactive numbers, all from the DB via `src/db/learn.ts`, plus Meccan/Medinan bar, longest/shortest, juz explorer, sajdas, revelation-order toggle); `learn/history` (expandable timeline, `src/content/learn/history.ts`, en/ar, historical background only, no Quran text); `learn/quiz` (`src/content/learn/quiz.ts`: 10 questions, data-generated + history, best score in MMKV). The pipeline now stores `meta.uthmani_word_count` (77,430).
 - **Theme (updated at the user's request):** the falah.io palette (Tailwind v4 amber/emerald/rose/zinc, OKLCH converted exactly to hex in `src/components/palette.ts`). Light: amber-50 background, white cards, zinc text, emerald-700 accent, amber-200 word highlight. Dark: zinc-950/900, emerald-400 accent, amber-800 highlight. `danger` = rose-800/rose-400 for errors. Contrast is WCAG AA for all text pairs. Icon/splash: emerald-900 + amber-400.
+
+## Session 5: modern UI (2026-11-28)
+
+- Header: app icon (`AppLogo`) instead of the app name on Home; `HeaderActions` (search/bookmarks + `ThemeToggle`) on every tab, in `src/components/header.tsx`. The theme toggle cycles Auto → Light → Dark (`themeMode` in the settings store) and is applied app-wide with `Appearance.setColorScheme` ('unspecified' = follow the phone). Also in Settings → Appearance.
+- Motion: Reanimated 4 (already in the dev build). `PressableScale` (spring shrink; use `sv.set()/get()`, because the React Compiler lint rejects `.value =`); `Card` is raised (`raised(shadow)`) with a staggered `FadeInDown` entrance (`index` prop); tab bar lifted; stack `slide_from_right`.
+- Home: greeting + Hijri/Gregorian pills, half-width Next prayer / Continue tiles, `QuickActions` (content-sized pills), `DailyQuestion` (one seeded question per day, answer saved in MMKV), ayah of the day, recently read chips.
+- Quran list rows are raised rounded cards. Settings sections use `Card`.
+- If `expo lint` reports a stale parse error, delete `.expo/cache/eslint`.
+
 - **Known gaps / next:** ayah-level audio sync (forced alignment), mushaf page view, custom adhan sound, app icon/splash, a Hijri date, iOS testing. On Windows the Write tool stores `\uXXXX` escapes in regexes as literal characters; this works the same but is harder to read.
 
 ## Decisions log

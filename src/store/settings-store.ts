@@ -35,7 +35,12 @@ export function pushHistory(
   return [{ surah: ref.surah, ayah: ref.ayah, at }, ...rest].slice(0, HISTORY_LIMIT);
 }
 
+export type ThemeMode = 'system' | 'light' | 'dark';
+
 export interface SettingsState {
+  /** Light/dark appearance; 'system' follows the phone. */
+  themeMode: ThemeMode;
+  setThemeMode: (mode: ThemeMode) => void;
   readingHistory: HistoryEntry[];
   clearHistory: () => void;
   translation: TranslationChoice;
@@ -66,6 +71,7 @@ type PersistedSettings = Pick<
   | 'playbackRate'
   | 'hijriAdjust'
   | 'readingHistory'
+  | 'themeMode'
 >;
 
 export const DEFAULT_SETTINGS: PersistedSettings = {
@@ -77,6 +83,7 @@ export const DEFAULT_SETTINGS: PersistedSettings = {
   playbackRate: 1,
   hijriAdjust: 0,
   readingHistory: [],
+  themeMode: 'system',
 };
 
 /** Drops anything invalid from stored data (e.g. after an app update) and keeps the defaults. */
@@ -97,6 +104,8 @@ export function sanitizeSettings(stored: unknown): Partial<PersistedSettings> {
     out.playbackRate = s.playbackRate as PlaybackRate;
   if ((HIJRI_ADJUSTMENTS as readonly unknown[]).includes(s.hijriAdjust))
     out.hijriAdjust = s.hijriAdjust as HijriAdjust;
+  if (s.themeMode === 'system' || s.themeMode === 'light' || s.themeMode === 'dark')
+    out.themeMode = s.themeMode;
   if (Array.isArray(s.readingHistory)) {
     out.readingHistory = (s.readingHistory as unknown[])
       .filter(
@@ -125,6 +134,7 @@ export const useSettings = create<SettingsState>()(
           readingHistory: pushHistory(s.readingHistory, lastRead, Date.now()),
         })),
       clearHistory: () => set({ readingHistory: [] }),
+      setThemeMode: (themeMode) => set({ themeMode }),
       setReciterId: (reciterId) => set({ reciterId }),
       setPlaybackRate: (playbackRate) => set({ playbackRate }),
       setHijriAdjust: (hijriAdjust) => set({ hijriAdjust }),
@@ -142,6 +152,7 @@ export const useSettings = create<SettingsState>()(
         playbackRate: s.playbackRate,
         hijriAdjust: s.hijriAdjust,
         readingHistory: s.readingHistory,
+        themeMode: s.themeMode,
       }),
       merge: (persisted, current) => ({ ...current, ...sanitizeSettings(persisted) }),
     },

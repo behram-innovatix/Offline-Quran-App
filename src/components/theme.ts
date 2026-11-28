@@ -20,6 +20,8 @@ export interface ThemeColors {
   highlightText: string;
   recitingAyah: string;
   danger: string;
+  /** Colour of card shadows. */
+  shadow: string;
 }
 
 const light: ThemeColors = {
@@ -38,6 +40,7 @@ const light: ThemeColors = {
   recitingAyah: amber[100],
   /** Errors and warnings (offline, permission denied…). */
   danger: rose[800],
+  shadow: emerald[950],
 };
 
 const dark: ThemeColors = {
@@ -53,6 +56,7 @@ const dark: ThemeColors = {
   highlightText: amber[50],
   recitingAyah: emerald[950],
   danger: rose[400],
+  shadow: '#000000',
 };
 
 export function useThemeColors(): ThemeColors {

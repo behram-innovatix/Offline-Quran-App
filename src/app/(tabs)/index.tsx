@@ -1,11 +1,15 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { Card } from '@/components/card';
+import { Card, raised } from '@/components/card';
+import { DailyQuestion } from '@/components/daily-question';
 import { HijriDateText } from '@/components/hijri-date-text';
+import { Icon } from '@/components/icon';
+import { PressableScale } from '@/components/pressable-scale';
+import { QuickActions } from '@/components/quick-actions';
 import { ReadingHistory } from '@/components/reading-history';
-import { Icon, type IconName } from '@/components/icon';
 import { QURAN_FONT_FAMILY, useThemeColors } from '@/components/theme';
 import { openSurah } from '@/content/navigation';
 import { TRANSLATION_DIRECTION } from '@/content/translations';
@@ -20,69 +24,93 @@ import { useNow } from '@/utils/use-now';
 export default function HomeScreen() {
   const { t, i18n } = useTranslation();
   const colors = useThemeColors();
+  const today = new Date().toLocaleDateString(i18n.language, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <View>
+    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <Animated.View entering={FadeInDown.springify().damping(18)} style={styles.greetingBlock}>
         <Text style={[styles.greeting, { color: colors.text }]}>{t('greeting')}</Text>
-        <HijriDateText
-          style={{ color: colors.accent, fontSize: 16, fontWeight: '600', marginTop: 4 }}
-        />
-        <Text style={{ color: colors.textMuted, marginTop: 2 }}>
-          {new Date().toLocaleDateString(i18n.language, {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          })}
-        </Text>
+        <View style={styles.pills}>
+          <View style={[styles.pill, { backgroundColor: colors.chip }]}>
+            <HijriDateText style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }} />
+          </View>
+          <View
+            style={[
+              styles.pill,
+              {
+                backgroundColor: colors.card,
+                borderColor: colors.border,
+                borderWidth: StyleSheet.hairlineWidth,
+              },
+            ]}
+          >
+            <Text style={{ color: colors.textMuted, fontWeight: '600', fontSize: 13 }}>
+              {today}
+            </Text>
+          </View>
+        </View>
+      </Animated.View>
+
+      <View style={styles.tiles}>
+        <NextPrayerTile />
+        <ContinueTile />
       </View>
-      <NextPrayerCard />
-      <ContinueReadingCard />
-      <ReadingHistory layout="list" limit={5} />
+
+      <QuickActions />
+      <DailyQuestion index={3} />
       <AyahOfTheDayCard />
-      <Shortcuts />
+      <ReadingHistory layout="row" limit={10} />
     </ScrollView>
   );
 }
 
-function NextPrayerCard() {
+/** Half-width tile: the next prayer and a live countdown. */
+function NextPrayerTile() {
   const { t, i18n } = useTranslation();
   const colors = useThemeColors();
   const location = usePrayer((s) => s.location);
   const method = usePrayer((s) => s.method);
   const madhab = usePrayer((s) => s.madhab);
   const now = useNow();
+  const next = location ? nextPrayer(location, now, { method, madhab }) : null;
 
-  if (!location) {
-    return (
-      <Card title={t('nextPrayer')} onPress={() => router.push('/prayer')}>
-        <Text style={{ color: colors.text }}>{t('setLocationPrompt')}</Text>
-        <Text style={[styles.link, { color: colors.accent }]}>{t('setLocation')}</Text>
-      </Card>
-    );
-  }
-
-  const next = nextPrayer(location, now, { method, madhab });
-  const remaining = timeUntil(next.time, now);
   return (
-    <Card
-      title={t('nextPrayer')}
-      onPress={() => router.push('/prayer')}
-      style={{ backgroundColor: colors.accent, borderColor: colors.accent }}
-    >
-      <View style={styles.prayerRow}>
-        <Text style={[styles.prayerName, { color: colors.accentText }]}>{t(next.prayer)}</Text>
-        <Text style={[styles.prayerTime, { color: colors.accentText }]}>
-          {formatTime(next.time, i18n.language)}
-        </Text>
-      </View>
-      <Text style={{ color: colors.accentText }}>{t('inTime', remaining)}</Text>
-    </Card>
+    <Animated.View entering={FadeInDown.delay(60).springify().damping(18)} style={styles.tileWrap}>
+      <PressableScale
+        accessibilityRole="button"
+        onPress={() => router.push('/prayer')}
+        style={[styles.tile, { backgroundColor: colors.accent }, raised(colors.shadow)]}
+      >
+        <View style={styles.tileHead}>
+          <Icon name="prayer" color={colors.accentText} size={18} />
+          <Text style={[styles.tileLabel, { color: colors.accentText }]}>{t('nextPrayer')}</Text>
+        </View>
+        {next ? (
+          <>
+            <Text style={[styles.tileBig, { color: colors.accentText }]}>{t(next.prayer)}</Text>
+            <Text style={[styles.tileValue, { color: colors.accentText }]}>
+              {formatTime(next.time, i18n.language)}
+            </Text>
+            <Text style={{ color: colors.accentText, opacity: 0.85, fontSize: 12 }}>
+              {t('inTime', timeUntil(next.time, now))}
+            </Text>
+          </>
+        ) : (
+          <Text style={{ color: colors.accentText, fontWeight: '600', marginTop: 6 }}>
+            {t('setLocation')}
+          </Text>
+        )}
+      </PressableScale>
+    </Animated.View>
   );
 }
 
-function ContinueReadingCard() {
+/** Half-width tile: continue where the user stopped. */
+function ContinueTile() {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const lastRead = useSettings((s) => s.lastRead);
@@ -90,22 +118,40 @@ function ContinueReadingCard() {
     (db) => (lastRead ? getSurah(db, lastRead.surah) : Promise.resolve(null)),
     [lastRead?.surah],
   );
+  const s = surah.status === 'ready' ? surah.data : null;
 
-  if (!lastRead) {
-    return (
-      <Card title={t('quran')} onPress={() => openSurah(1)}>
-        <Text style={[styles.link, { color: colors.accent }]}>{t('startReading')}</Text>
-      </Card>
-    );
-  }
-  const name = surah.status === 'ready' && surah.data ? surah.data.nameTransliterated : '';
   return (
-    <Card title={t('continueReading')} onPress={() => openSurah(lastRead.surah, lastRead.ayah)}>
-      <Text style={[styles.cardMain, { color: colors.text }]}>{name}</Text>
-      <Text style={{ color: colors.textMuted }}>
-        {t('surahAyah', { surah: lastRead.surah, ayah: lastRead.ayah })}
-      </Text>
-    </Card>
+    <Animated.View entering={FadeInDown.delay(120).springify().damping(18)} style={styles.tileWrap}>
+      <PressableScale
+        accessibilityRole="button"
+        onPress={() => (lastRead ? openSurah(lastRead.surah, lastRead.ayah) : openSurah(1))}
+        style={[
+          styles.tile,
+          {
+            backgroundColor: colors.card,
+            borderColor: colors.border,
+            borderWidth: StyleSheet.hairlineWidth,
+          },
+          raised(colors.shadow),
+        ]}
+      >
+        <View style={styles.tileHead}>
+          <Icon name="quran" color={colors.accent} size={18} />
+          <Text style={[styles.tileLabel, { color: colors.accent }]}>
+            {lastRead ? t('continueReading') : t('startReading')}
+          </Text>
+        </View>
+        <Text numberOfLines={1} style={[styles.tileBig, { color: colors.text }]}>
+          {s ? s.nameTransliterated : t('quran')}
+        </Text>
+        {s ? <Text style={[styles.arabicName, { color: colors.text }]}>{s.nameArabic}</Text> : null}
+        {lastRead ? (
+          <Text style={{ color: colors.textMuted, fontSize: 12 }}>
+            {t('surahAyah', { surah: lastRead.surah, ayah: lastRead.ayah })}
+          </Text>
+        ) : null}
+      </PressableScale>
+    </Animated.View>
   );
 }
 
@@ -121,7 +167,7 @@ function AyahOfTheDayCard() {
   const a = ayah.data;
   const dir = edition ? TRANSLATION_DIRECTION[edition] : 'ltr';
   return (
-    <Card title={t('ayahOfTheDay')} onPress={() => openSurah(a.surah, a.ayah)}>
+    <Card title={t('ayahOfTheDay')} onPress={() => openSurah(a.surah, a.ayah)} index={4}>
       <Text style={[styles.arabic, { color: colors.text, fontFamily: QURAN_FONT_FAMILY }]}>
         {a.textUthmani}
       </Text>
@@ -137,57 +183,34 @@ function AyahOfTheDayCard() {
           {a.translation}
         </Text>
       ) : null}
-      <Text style={{ color: colors.textMuted }}>
-        {t('surahAyah', { surah: a.surah, ayah: a.ayah })}
-      </Text>
-    </Card>
-  );
-}
-
-function Shortcuts() {
-  const { t } = useTranslation();
-  const colors = useThemeColors();
-  const items: { icon: IconName; label: string; go: () => void }[] = [
-    { icon: 'search', label: t('search'), go: () => router.push('/search') },
-    { icon: 'bookmark', label: t('bookmarks'), go: () => router.push('/bookmarks') },
-    { icon: 'headphones', label: t('recitations'), go: () => router.push('/recitations') },
-    { icon: 'qibla', label: t('qibla'), go: () => router.push('/qibla') },
-  ];
-  return (
-    <Card title={t('shortcuts')}>
-      <View style={styles.grid}>
-        {items.map((it) => (
-          <Pressable
-            key={it.label}
-            accessibilityRole="button"
-            onPress={it.go}
-            style={[styles.shortcut, { backgroundColor: colors.chip }]}
-          >
-            <Icon name={it.icon} color={colors.accent} size={26} />
-            <Text style={{ color: colors.text, fontSize: 13 }}>{it.label}</Text>
-          </Pressable>
-        ))}
+      <View style={[styles.refPill, { backgroundColor: colors.chip }]}>
+        <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 12 }}>
+          {t('surahAyah', { surah: a.surah, ayah: a.ayah })}
+        </Text>
       </View>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, gap: 16 },
-  greeting: { fontSize: 22, fontWeight: '700' },
-  link: { fontWeight: '600', fontSize: 15 },
-  prayerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  prayerName: { fontSize: 26, fontWeight: '700' },
-  prayerTime: { fontSize: 26, fontWeight: '700' },
-  cardMain: { fontSize: 18, fontWeight: '600' },
+  content: { padding: 16, gap: 18, paddingBottom: 32 },
+  greetingBlock: { gap: 10 },
+  greeting: { fontSize: 28, fontWeight: '800', letterSpacing: -0.3 },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  pill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
+  tiles: { flexDirection: 'row', gap: 12 },
+  tileWrap: { flex: 1 },
+  tile: { flex: 1, borderRadius: 22, padding: 16, gap: 4, minHeight: 150 },
+  tileHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
+  tileLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 0.5, textTransform: 'uppercase' },
+  tileBig: { fontSize: 22, fontWeight: '800' },
+  tileValue: { fontSize: 20, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  arabicName: { fontSize: 18, writingDirection: 'rtl', textAlign: 'left' },
   arabic: { fontSize: 26, lineHeight: 50, writingDirection: 'rtl', textAlign: 'right' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  shortcut: {
-    flexBasis: '47%',
-    flexGrow: 1,
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 14,
-    borderRadius: 12,
+  refPill: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
   },
 });

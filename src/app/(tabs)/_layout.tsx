@@ -1,6 +1,8 @@
 import { BottomTabBar, Tabs } from 'expo-router/js-tabs';
 import { useTranslation } from 'react-i18next';
 
+import { raised } from '@/components/card';
+import { AppLogo, HeaderActions } from '@/components/header';
 import { Icon, type IconName } from '@/components/icon';
 import { MiniPlayer } from '@/components/mini-player';
 import { useThemeColors } from '@/components/theme';
@@ -26,17 +28,43 @@ export default function TabsLayout() {
         </>
       )}
       screenOptions={({ route }) => ({
-        headerStyle: { backgroundColor: colors.card },
+        headerStyle: { backgroundColor: colors.background },
+        headerShadowVisible: false,
         headerTintColor: colors.text,
-        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
+        headerTitleStyle: { fontWeight: '800', fontSize: 22 },
+        headerTitleAlign: 'left',
+        headerRight: () => <HeaderActions />,
+        tabBarStyle: {
+          backgroundColor: colors.card,
+          borderTopWidth: 0,
+          height: 64,
+          paddingTop: 6,
+          ...raised(colors.shadow),
+        },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textMuted,
         sceneStyle: { backgroundColor: colors.background },
+        animation: 'shift',
         tabBarIcon: ({ color }) => <Icon name={TAB_ICONS[route.name] ?? 'home'} color={color} />,
       })}
     >
-      <Tabs.Screen name="index" options={{ title: t('home'), headerTitle: t('appName') }} />
-      <Tabs.Screen name="quran" options={{ title: t('quran'), headerTitle: t('surahs') }} />
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: t('home'),
+          headerTitle: () => <AppLogo />,
+          headerRight: () => <HeaderActions search />,
+        }}
+      />
+      <Tabs.Screen
+        name="quran"
+        options={{
+          title: t('quran'),
+          headerTitle: t('surahs'),
+          headerRight: () => <HeaderActions search bookmarks />,
+        }}
+      />
       <Tabs.Screen name="learn" options={{ title: t('learn') }} />
       <Tabs.Screen name="prayer" options={{ title: t('prayer'), headerTitle: t('prayerTimes') }} />
       <Tabs.Screen name="qibla" options={{ title: t('qibla'), headerTitle: t('qiblaDirection') }} />
