@@ -2,7 +2,7 @@ import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 import { create } from 'zustand';
 
 /**
- * The user's own data (bookmarks and notes), in a separate database on the phone.
+ * The user's own data (bookmarks, notes and khatm lists), in a separate database on the phone.
  * It is never replaced by content updates and never leaves the device.
  */
 const USER_DB_NAME = 'user.db';
@@ -21,6 +21,27 @@ const MIGRATIONS: string[] = [
      text TEXT NOT NULL,
      updated_at INTEGER NOT NULL
    );`,
+  // v2: khatm lists (recitation lists of Quran ayahs and duas, with repeat counts).
+  `CREATE TABLE IF NOT EXISTS khatms (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     title TEXT NOT NULL,
+     is_default INTEGER NOT NULL DEFAULT 0,
+     created_at INTEGER NOT NULL,
+     updated_at INTEGER NOT NULL
+   );
+   CREATE TABLE IF NOT EXISTS khatm_items (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     khatm_id INTEGER NOT NULL REFERENCES khatms(id) ON DELETE CASCADE,
+     position INTEGER NOT NULL,
+     kind TEXT NOT NULL CHECK (kind IN ('ayahs', 'dua')),
+     surah INTEGER,
+     ayah_from INTEGER,
+     ayah_to INTEGER,
+     title TEXT,
+     text TEXT,
+     repeat INTEGER NOT NULL DEFAULT 1
+   );
+   CREATE INDEX IF NOT EXISTS khatm_items_by_khatm ON khatm_items(khatm_id, position);`,
 ];
 
 let dbPromise: Promise<SQLiteDatabase> | null = null;
