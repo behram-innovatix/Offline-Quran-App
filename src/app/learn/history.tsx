@@ -4,16 +4,18 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useThemeColors } from '@/components/theme';
 import { HISTORY } from '@/content/learn/history';
+import { useBottomPad } from '@/components/safe-area';
 
 /** An expandable timeline of the history of the Quran. */
 export default function HistoryScreen() {
   const { t, i18n } = useTranslation();
+  const bottomPad = useBottomPad(40);
   const colors = useThemeColors();
   const lang = i18n.language === 'ar' ? 'ar' : 'en';
   const [open, setOpen] = useState<string | null>(HISTORY[0]?.id ?? null);
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}>
       <Text style={[styles.intro, { color: colors.textMuted }]}>{t('historyHint')}</Text>
       {HISTORY.map((s, i) => {
         const isOpen = open === s.id;

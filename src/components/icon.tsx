@@ -30,6 +30,12 @@ const ICONS = {
   moon: { ios: 'moon', android: 'dark_mode' },
   autoTheme: { ios: 'circle.lefthalf.filled', android: 'brightness_auto' },
   sparkle: { ios: 'sparkles', android: 'auto_awesome' },
+  tasbeeh: { ios: 'hand.tap', android: 'touch_app' },
+  khatm: { ios: 'list.bullet.rectangle', android: 'list_alt' },
+  up: { ios: 'chevron.up', android: 'keyboard_arrow_up' },
+  down: { ios: 'chevron.down', android: 'keyboard_arrow_down' },
+  plus: { ios: 'plus', android: 'add' },
+  minus: { ios: 'minus', android: 'remove' },
 } as const satisfies Record<string, { ios: string; android: string }>;
 
 export type IconName = keyof typeof ICONS;

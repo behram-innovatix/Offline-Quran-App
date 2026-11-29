@@ -15,6 +15,7 @@ import {
   type QuranStats,
 } from '@/db/learn';
 import { useQuery } from '@/db/use-query';
+import { useBottomPad } from '@/components/safe-area';
 
 type StatKey =
   'surahs' | 'ayahs' | 'words' | 'juz' | 'hizb' | 'manzils' | 'rukus' | 'pages' | 'sajdas';
@@ -22,11 +23,12 @@ type StatKey =
 /** Interactive "Quran at a glance": every number is counted from the bundled, verified data. */
 export default function FactsScreen() {
   const { t } = useTranslation();
+  const bottomPad = useBottomPad(40);
   const stats = useQuery(getQuranStats, []);
   if (stats.status === 'loading') return <StatusView loading message={t('loading')} />;
   if (stats.status === 'error') return <StatusView message={t('loadError')} />;
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}>
       <StatGrid stats={stats.data} />
       <MeccanMedinan stats={stats.data} />
       <JuzExplorer />

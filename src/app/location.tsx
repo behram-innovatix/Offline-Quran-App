@@ -8,10 +8,12 @@ import { useThemeColors } from '@/components/theme';
 import { searchCities } from '@/db/cities';
 import { useQuery } from '@/db/use-query';
 import { usePrayer } from '@/store/prayer-store';
+import { useBottomPad } from '@/components/safe-area';
 
 /** Manual location: search the bundled GeoNames city list (works offline). */
 export default function LocationScreen() {
   const { t } = useTranslation();
+  const bottomPad = useBottomPad(16);
   const colors = useThemeColors();
   const [query, setQuery] = useState('');
   const setLocation = usePrayer((s) => s.setLocation);
@@ -35,6 +37,7 @@ export default function LocationScreen() {
         <Text style={[styles.empty, { color: colors.textMuted }]}>{t('noCitiesFound')}</Text>
       ) : null}
       <FlashList
+        contentContainerStyle={{ paddingBottom: bottomPad }}
         data={cities.status === 'ready' ? cities.data : []}
         keyExtractor={(c) => String(c.id)}
         keyboardShouldPersistTaps="handled"

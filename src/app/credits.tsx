@@ -7,6 +7,7 @@ import { useThemeColors } from '@/components/theme';
 import type { ContentSource } from '@/content/types';
 import { getContentSources } from '@/db/content-db';
 import { useQuery } from '@/db/use-query';
+import { useBottomPad } from '@/components/safe-area';
 
 /**
  * Names every content source, translator, version and license. The data comes
@@ -15,6 +16,7 @@ import { useQuery } from '@/db/use-query';
  */
 export default function CreditsScreen() {
   const { t } = useTranslation();
+  const bottomPad = useBottomPad(24);
   const colors = useThemeColors();
   const sources = useQuery(getContentSources, []);
 
@@ -22,7 +24,7 @@ export default function CreditsScreen() {
   if (sources.status === 'error') return <StatusView message={t('loadError')} />;
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}>
       <Text style={{ color: colors.text, lineHeight: 22 }}>{t('creditsIntro')}</Text>
       {sources.data.map((s) => (
         <SourceCard key={s.id} source={s} />

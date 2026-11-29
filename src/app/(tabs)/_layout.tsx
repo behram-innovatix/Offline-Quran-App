@@ -1,5 +1,6 @@
 import { BottomTabBar, Tabs } from 'expo-router/js-tabs';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { raised } from '@/components/card';
 import { AppLogo, HeaderActions } from '@/components/header';
@@ -19,6 +20,8 @@ const TAB_ICONS: Record<string, IconName> = {
 export default function TabsLayout() {
   const { t } = useTranslation();
   const colors = useThemeColors();
+  // Keep the tab bar above the phone's navigation bar (Android draws edge to edge).
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       tabBar={(props) => (
@@ -37,8 +40,9 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.card,
           borderTopWidth: 0,
-          height: 64,
+          height: 64 + insets.bottom,
           paddingTop: 6,
+          paddingBottom: Math.max(insets.bottom, 8),
           ...raised(colors.shadow),
         },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },

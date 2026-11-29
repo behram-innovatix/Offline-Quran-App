@@ -13,6 +13,8 @@ export function QuickActions() {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const items: { icon: IconName; label: string; go: () => void }[] = [
+    { icon: 'tasbeeh', label: t('tasbeeh'), go: () => router.push('/tasbeeh') },
+    { icon: 'khatm', label: t('khatm'), go: () => router.push('/khatm') },
     { icon: 'bookmark', label: t('bookmarks'), go: () => router.push('/bookmarks') },
     { icon: 'headphones', label: t('recitations'), go: () => router.push('/recitations') },
     { icon: 'qibla', label: t('qibla'), go: () => router.push('/qibla') },

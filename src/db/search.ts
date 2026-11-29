@@ -175,3 +175,74 @@ export function ayahOfTheDayId(date: Date, totalAyahs = 6236): number {
   // Multiply by a prime that is coprime with 6236 so consecutive days jump around the Quran.
   return ((dayNumber * 2477) % totalAyahs) + 1;
 }
+
+/** Folds a transliterated name so spelling variants compare equal ("Al-Faatiha" ≈ "fatiha"). */
+export function foldLatinName(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/^(the\s+)/, '')
+    .replace(/^a[lnrstdz]h?[-\s']+/, '')
+    .replace(/[^a-z]/g, '')
+    .replace(/ee/g, 'i')
+    .replace(/oo|ou/g, 'u')
+    .replace(/(.)\1+/g, '$1')
+    .replace(/h$/, '');
+}
+
+interface NamedSurah {
+  number: number;
+  nameArabic: string;
+  nameTransliterated: string;
+  nameEnglish: string;
+}
+
+/**
+ * Surahs matching a keyword: its number, transliterated name (spelling-tolerant),
+ * English meaning, or Arabic name. Best matches first.
+ */
+export function matchSurahs<T extends NamedSurah>(
+  surahs: readonly T[],
+  input: string,
+  limit = 8,
+): T[] {
+  const query = input.trim();
+  if (query.length === 0) return [];
+  if (/^\d{1,3}$/.test(query)) {
+    const s = surahs.find((x) => x.number === Number(query));
+    return s ? [s] : [];
+  }
+  const scored: { s: T; score: number }[] = [];
+  if (isArabicQuery(query)) {
+    const q = normalizeArabic(query);
+    if (q.length === 0) return [];
+    for (const s of surahs) {
+      const name = normalizeArabic(s.nameArabic);
+      if (name === q) scored.push({ s, score: 0 });
+      else if (name.startsWith(q)) scored.push({ s, score: 1 });
+      else if (name.includes(q)) scored.push({ s, score: 2 });
+    }
+  } else {
+    const q = foldLatinName(query);
+    const english = query
+      .toLowerCase()
+      .replace(/^the\s+/, '')
+      .trim();
+    if (q.length < 2 && english.length < 2) return [];
+    for (const s of surahs) {
+      const name = foldLatinName(s.nameTransliterated);
+      const meaning = s.nameEnglish.toLowerCase().replace(/^the\s+/, '');
+      if (q.length >= 2 && name === q) scored.push({ s, score: 0 });
+      else if (q.length >= 2 && name.startsWith(q)) scored.push({ s, score: 1 });
+      else if (english.length >= 2 && meaning.split(/\s+/).some((w) => w.startsWith(english)))
+        scored.push({ s, score: 2 });
+      else if (q.length >= 3 && name.includes(q)) scored.push({ s, score: 3 });
+      else if (english.length >= 3 && meaning.includes(english)) scored.push({ s, score: 4 });
+    }
+  }
+  return scored
+    .sort((a, b) => a.score - b.score || a.s.number - b.s.number)
+    .slice(0, limit)
+    .map((x) => x.s);
+}

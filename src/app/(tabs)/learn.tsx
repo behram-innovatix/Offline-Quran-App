@@ -15,6 +15,18 @@ export default function LearnScreen() {
 
   const sections: { icon: IconName; title: string; hint: string; go: () => void }[] = [
     {
+      icon: 'khatm',
+      title: t('khatm'),
+      hint: t('khatmIntro'),
+      go: () => router.push('/khatm'),
+    },
+    {
+      icon: 'tasbeeh',
+      title: t('tasbeeh'),
+      hint: t('tasbeehHint'),
+      go: () => router.push('/tasbeeh'),
+    },
+    {
       icon: 'chart',
       title: t('quranAtAGlance'),
       hint: t('quranAtAGlanceHint'),

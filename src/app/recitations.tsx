@@ -18,10 +18,12 @@ import type { Surah } from '@/content/types';
 import { getSurahs } from '@/db/content-db';
 import { useQuery } from '@/db/use-query';
 import { useSettings } from '@/store/settings-store';
+import { useBottomPad } from '@/components/safe-area';
 
 /** Choose the reciter and manage downloaded surahs. */
 export default function RecitationsScreen() {
   const { t, i18n } = useTranslation();
+  const bottomPad = useBottomPad(16);
   const colors = useThemeColors();
   const reciterId = useSettings((s) => s.reciterId);
   const setReciterId = useSettings((s) => s.setReciterId);
@@ -80,6 +82,7 @@ export default function RecitationsScreen() {
         {message ? <Text style={{ color: colors.danger, lineHeight: 20 }}>{message}</Text> : null}
       </View>
       <FlashList
+        contentContainerStyle={{ paddingBottom: bottomPad }}
         data={surahs.status === 'ready' ? surahs.data : []}
         keyExtractor={(s) => String(s.number)}
         extraData={statuses}

@@ -178,6 +178,15 @@ The user asked not to be asked for permission: implement directly.
 - **Layout:** page padding is 12. Horizontal scrollers on Home bleed edge to edge (`bleed` margin −12, rows padded 12) so pills are not clipped. Home order: quick actions → greeting → prayer/continue tiles → recently read → today's question → ayah of the day. Tile text shrinks to fit on one line.
 - **Jest:** `jest.setup.ts` has a small Reanimated stand-in (the official mocks crash on `setCSSEventHandler`). Extend it if more Reanimated APIs are used.
 
+## Session 7 (2026-11-29)
+
+- **Footer fix:** Android draws edge to edge, and the fixed 64 px tab bar hid behind the system nav bar. `useBottomPad(extra)` (`src/components/safe-area.ts`, safe-area insets) is now used by the tab bar (height 64 + inset), the floating player, the ayah sheet, the reader list and every stack screen's scroll padding. **Any new screen must add `useBottomPad` to its bottom padding.**
+- **Tasbeeh** (`src/app/tasbeeh.tsx`, `src/content/dhikr.ts`, `src/store/tasbeeh-store.ts`): 5 typed standard dhikr presets (user-approved; labelled as dhikr, not Quran text) plus custom dhikr, targets 33/99/100/∞, rounds, lifetime totals, react-native `Vibration` (no new native module).
+- **Surah search:** `matchSurahs` / `foldLatinName` in `src/db/search.ts` (spelling-tolerant transliteration, English meaning, Arabic name, number). Shown as a Surahs section above the ayah results.
+- **Khatm (gathering list)** in `user.db` migration v2 (`khatms`, `khatm_items`), with CRUD in `src/db/khatm.ts` (`useKhatmVersion` bump → screens reload). Quran items store only references (`ayahTo: null` = to the end of the surah); their text comes from the content DB. Non-Quranic duas are user-typed only. Presets in `src/content/khatm-defaults.ts`: a default list (1, 2:255, 2:285–286, 112 ×3, 113, 114, your dua) and Quranic duas by reference (verified against the DB ayah counts). Recite logic is `reciteTap` / `reciteProgress`. Screens: `khatm/index`, `khatm/[id]` (recite), `khatm/edit/[id]`. Entry points: Home quick actions, the Learn hub, Settings.
+- Typed routes for new screens are generated when the dev server starts; if tsc rejects new route strings, run `npx expo start` briefly.
+- Shell gotcha: never put Markdown with backticks inside a double-quoted bash `node -e "..."` string, because bash runs the backticked text as commands. Use the Edit tool or a quoted heredoc.
+
 - **Known gaps / next:** ayah-level audio sync (forced alignment), mushaf page view, custom adhan sound, app icon/splash, a Hijri date, iOS testing. On Windows the Write tool stores `\uXXXX` escapes in regexes as literal characters; this works the same but is harder to read.
 
 ## Decisions log

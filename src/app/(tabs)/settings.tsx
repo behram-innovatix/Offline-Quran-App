@@ -103,6 +103,20 @@ export default function SettingsScreen() {
             </Text>
           </Pressable>
         </Link>
+        <Link href="/khatm" asChild>
+          <Pressable accessibilityRole="button" style={styles.linkButton}>
+            <Text style={{ color: colors.accent, fontSize: 16, fontWeight: '600' }}>
+              {t('khatm')}
+            </Text>
+          </Pressable>
+        </Link>
+        <Link href="/tasbeeh" asChild>
+          <Pressable accessibilityRole="button" style={styles.linkButton}>
+            <Text style={{ color: colors.accent, fontSize: 16, fontWeight: '600' }}>
+              {t('tasbeeh')}
+            </Text>
+          </Pressable>
+        </Link>
       </Section>
 
       <Section title={t('about')}>
