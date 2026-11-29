@@ -9,7 +9,14 @@ import { PressableScale } from '@/components/pressable-scale';
 import { QURAN_FONT_FAMILY, useThemeColors } from '@/components/theme';
 import { openSurah } from '@/content/navigation';
 import { TRANSLATION_DIRECTION } from '@/content/translations';
-import { SEARCH_LIMIT, searchQuran, splitMatches, type SearchResult } from '@/db/search';
+import { getSurahs } from '@/db/content-db';
+import {
+  matchSurahs,
+  SEARCH_LIMIT,
+  searchQuran,
+  splitMatches,
+  type SearchResult,
+} from '@/db/search';
 import { useQuery } from '@/db/use-query';
 import { useSettings } from '@/store/settings-store';
 import { useBottomPad } from '@/components/safe-area';
@@ -29,6 +36,8 @@ export default function SearchScreen() {
   const edition = translation === 'off' ? null : translation;
   const results = useQuery((db) => searchQuran(db, query, edition), [query, edition]);
   const count = results.status === 'ready' ? results.data.length : 0;
+  const allSurahs = useQuery(getSurahs, []);
+  const surahMatches = allSurahs.status === 'ready' ? matchSurahs(allSurahs.data, query) : [];
 
   return (
     <View style={{ flex: 1 }}>
@@ -67,6 +76,46 @@ export default function SearchScreen() {
         keyExtractor={(r) => String(r.id)}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: bottomPad }}
+        ListHeaderComponent={
+          surahMatches.length > 0 ? (
+            <View style={styles.surahSection}>
+              <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>{t('surahs')}</Text>
+              {surahMatches.map((s) => (
+                <PressableScale
+                  key={s.number}
+                  accessibilityRole="button"
+                  onPress={() => openSurah(s.number)}
+                  scaleTo={0.98}
+                  style={[
+                    styles.surahCard,
+                    { backgroundColor: colors.card, borderColor: colors.border },
+                    raised(colors.shadow),
+                  ]}
+                >
+                  <View style={[styles.surahNumber, { backgroundColor: colors.chip }]}>
+                    <Text style={{ color: colors.accent, fontWeight: '800' }}>{s.number}</Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>
+                      {s.nameTransliterated}
+                    </Text>
+                    <Text style={{ color: colors.textMuted, fontSize: 13 }}>
+                      {s.nameEnglish} · {t('ayahCount', { count: s.ayahCount })}
+                    </Text>
+                  </View>
+                  <Text style={{ color: colors.text, fontSize: 20, writingDirection: 'rtl' }}>
+                    {s.nameArabic}
+                  </Text>
+                </PressableScale>
+              ))}
+              {count > 0 ? (
+                <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>
+                  {t('ayahsHeading')}
+                </Text>
+              ) : null}
+            </View>
+          ) : null
+        }
         renderItem={({ item }) => <ResultRow item={item} query={query} />}
       />
     </View>
@@ -155,6 +204,30 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: 18,
     borderWidth: StyleSheet.hairlineWidth,
+  },
+  surahSection: { gap: 8, paddingBottom: 4 },
+  sectionTitle: {
+    paddingHorizontal: 16,
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+  },
+  surahCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginHorizontal: 12,
+    padding: 12,
+    borderRadius: 18,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  surahNumber: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   ref: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   arabic: { lineHeight: 40, writingDirection: 'rtl', textAlign: 'right' },

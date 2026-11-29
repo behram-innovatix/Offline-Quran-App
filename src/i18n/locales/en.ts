@@ -21,6 +21,7 @@ export const en = {
   shortcuts: 'Shortcuts',
   // Quran list / reader
   surahs: 'Surahs',
+  ayahsHeading: 'Ayahs',
   // Every surah has at least 3 ayahs, so a single plural form is enough.
   ayahCount: '{{count}} ayahs',
   meccan: 'Meccan',

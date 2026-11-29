@@ -20,6 +20,7 @@ export const ar: Record<TranslationKeys, string> = {
   ayahOfTheDay: 'آية اليوم',
   shortcuts: 'اختصارات',
   surahs: 'السور',
+  ayahsHeading: 'الآيات',
   ayahCount: 'عدد الآيات: {{count}}',
   meccan: 'مكية',
   medinan: 'مدنية',
