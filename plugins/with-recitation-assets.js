@@ -20,11 +20,7 @@ const fs = require('fs');
 const https = require('https');
 const path = require('path');
 
-const {
-  withAppBuildGradle,
-  withDangerousMod,
-  withSettingsGradle,
-} = require('expo/config-plugins');
+const { withAppBuildGradle, withDangerousMod, withSettingsGradle } = require('expo/config-plugins');
 
 /** Keep each asset pack well under Play's per-pack limit. */
 const MAX_PACK_BYTES = 450 * 1024 * 1024;
@@ -39,7 +35,12 @@ function readManifest(projectRoot) {
  * (smaller app), otherwise the original MP3s from audio-manifest.json.
  */
 function recitationSource(projectRoot, reciter) {
-  const compressedManifest = path.join(projectRoot, 'assets', 'content', 'audio-compressed-manifest.json');
+  const compressedManifest = path.join(
+    projectRoot,
+    'assets',
+    'content',
+    'audio-compressed-manifest.json',
+  );
   if (fs.existsSync(compressedManifest)) {
     const m = JSON.parse(fs.readFileSync(compressedManifest, 'utf8'));
     if (m.reciterId === reciter.id) {
@@ -48,10 +49,16 @@ function recitationSource(projectRoot, reciter) {
         files: m.files,
         getFile: async (surah) => {
           const entry = m.files[String(surah)];
-          const file = path.join(projectRoot, '.recitation-compressed', reciter.id, nnn(surah) + '.' + m.extension);
+          const file = path.join(
+            projectRoot,
+            '.recitation-compressed',
+            reciter.id,
+            nnn(surah) + '.' + m.extension,
+          );
           if (!entry || !fs.existsSync(file) || sha256File(file) !== entry.sha256) {
             throw new Error(
-              'with-recitation-assets: compressed recitation file missing or changed: ' + file +
+              'with-recitation-assets: compressed recitation file missing or changed: ' +
+                file +
                 '. Run "npm run pipeline:compress-audio" (see pipeline/align/README.md).',
             );
           }
@@ -117,7 +124,9 @@ function download(url, dest, redirects = 5) {
       const tmp = `${dest}.part`;
       const out = fs.createWriteStream(tmp);
       res.pipe(out);
-      out.on('finish', () => out.close(() => fs.rename(tmp, dest, (e) => (e ? reject(e) : resolve()))));
+      out.on('finish', () =>
+        out.close(() => fs.rename(tmp, dest, (e) => (e ? reject(e) : resolve()))),
+      );
       out.on('error', reject);
     });
     req.setTimeout(600000, () => req.destroy(new Error(`Timeout: ${url}`)));
@@ -135,7 +144,11 @@ async function ensureFile(projectRoot, reciter, surah) {
     path.join(projectRoot, 'pipeline', 'align', 'work', reciter.id, name),
   ];
   for (const file of candidates) {
-    if (fs.existsSync(file) && fs.statSync(file).size === entry.bytes && sha256File(file) === entry.sha256) {
+    if (
+      fs.existsSync(file) &&
+      fs.statSync(file).size === entry.bytes &&
+      sha256File(file) === entry.sha256
+    ) {
       return file;
     }
   }
@@ -196,7 +209,12 @@ function withRecitationAssets(config, props = {}) {
           );
         }
       } else {
-        copyInto(files, path.join(platformProjectRoot, 'app', 'src', 'main', 'assets'), reciterId, source.ext);
+        copyInto(
+          files,
+          path.join(platformProjectRoot, 'app', 'src', 'main', 'assets'),
+          reciterId,
+          source.ext,
+        );
       }
       return cfg;
     },
@@ -217,7 +235,9 @@ function withRecitationAssets(config, props = {}) {
       const reciter = readManifest(cfg.modRequest.projectRoot).reciters.find(
         (r) => r.id === reciterId,
       );
-      const names = planPacks(recitationSource(cfg.modRequest.projectRoot, reciter)).map((p) => `":${p.name}"`).join(', ');
+      const names = planPacks(recitationSource(cfg.modRequest.projectRoot, reciter))
+        .map((p) => `":${p.name}"`)
+        .join(', ');
       if (!cfg.modResults.contents.includes('assetPacks')) {
         cfg.modResults.contents = cfg.modResults.contents.replace(
           /android\s*\{/,
@@ -227,6 +247,19 @@ function withRecitationAssets(config, props = {}) {
       return cfg;
     });
   }
+
+  // Store .opus files uncompressed inside the app (Android already does this for .mp3),
+  // so the player can seek within long surahs instantly instead of re-inflating the file.
+  config = withAppBuildGradle(config, (cfg) => {
+    const marker = "noCompress 'opus'";
+    if (!cfg.modResults.contents.includes(marker)) {
+      cfg.modResults.contents = cfg.modResults.contents.replace(
+        /android\s*\{/,
+        (m) => `${m}\n    androidResources {\n        ${marker}\n    }`,
+      );
+    }
+    return cfg;
+  });
   return config;
 }
 
