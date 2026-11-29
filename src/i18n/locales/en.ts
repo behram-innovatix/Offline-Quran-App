@@ -22,6 +22,16 @@ export const en = {
   // Quran list / reader
   surahs: 'Surahs',
   ayahsHeading: 'Ayahs',
+  tasbeeh: 'Tasbeeh',
+  tasbeehTap: 'Tap to count',
+  tasbeehRounds: 'Rounds: {{n}}',
+  tasbeehTotal: 'All time: {{n}}',
+  tasbeehReset: 'Reset',
+  tasbeehTarget: 'Target',
+  tasbeehOwn: 'Your own dhikr',
+  tasbeehOwnPlaceholder: 'Type a dhikr to count',
+  tasbeehRemove: 'Remove this dhikr',
+  add: 'Add',
   // Every surah has at least 3 ayahs, so a single plural form is enough.
   ayahCount: '{{count}} ayahs',
   meccan: 'Meccan',

@@ -62,6 +62,7 @@ export default function RootLayout() {
           <Stack.Screen name="learn/facts" options={{ title: t('quranAtAGlance') }} />
           <Stack.Screen name="learn/history" options={{ title: t('historyOfQuran') }} />
           <Stack.Screen name="learn/quiz" options={{ title: t('quizTitle') }} />
+          <Stack.Screen name="tasbeeh" options={{ title: t('tasbeeh') }} />
         </Stack>
       </SQLiteProvider>
     </View>
