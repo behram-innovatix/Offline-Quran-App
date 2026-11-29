@@ -8,6 +8,7 @@ import { getPlayer, usePlayer } from '@/audio/player';
 import { openSurah } from '@/content/navigation';
 
 import { Icon } from './icon';
+import { useBottomPad } from './safe-area';
 import { useThemeColors } from './theme';
 
 /**
@@ -21,6 +22,7 @@ export function MiniPlayer({ floating = false, style }: { floating?: boolean; st
   const toggle = usePlayer((s) => s.toggle);
   const stop = usePlayer((s) => s.stop);
   const status = useAudioPlayerStatus(getPlayer());
+  const floatingBottom = useBottomPad(12);
 
   useEffect(() => {
     if (nowPlaying && status.didJustFinish) stop();
@@ -39,7 +41,7 @@ export function MiniPlayer({ floating = false, style }: { floating?: boolean; st
     <View
       style={[
         styles.bar,
-        floating && styles.floating,
+        floating && [styles.floating, { bottom: floatingBottom }],
         { backgroundColor: colors.card, borderColor: colors.border, shadowColor: '#000' },
         style,
       ]}

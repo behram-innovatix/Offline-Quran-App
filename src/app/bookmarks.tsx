@@ -9,6 +9,7 @@ import { openSurah } from '@/content/navigation';
 import { getSurahs } from '@/db/content-db';
 import { useQuery } from '@/db/use-query';
 import { useUserData } from '@/db/user-db';
+import { useBottomPad } from '@/components/safe-area';
 
 interface Entry {
   ayahId: number;
@@ -22,6 +23,7 @@ interface Entry {
 /** All bookmarks and notes, newest first. */
 export default function BookmarksScreen() {
   const { t } = useTranslation();
+  const bottomPad = useBottomPad(16);
   const colors = useThemeColors();
   const bookmarks = useUserData((s) => s.bookmarks);
   const notes = useUserData((s) => s.notes);
@@ -50,6 +52,7 @@ export default function BookmarksScreen() {
 
   return (
     <FlashList
+      contentContainerStyle={{ paddingBottom: bottomPad }}
       data={entries}
       keyExtractor={(e) => String(e.ayahId)}
       renderItem={({ item }) => (

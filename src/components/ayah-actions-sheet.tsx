@@ -15,6 +15,7 @@ import type { AyahWithTranslation } from '@/content/types';
 import { useUserData } from '@/db/user-db';
 
 import { Icon } from './icon';
+import { useBottomPad } from './safe-area';
 import { useThemeColors } from './theme';
 
 /** Bottom sheet for one ayah: bookmark toggle and a personal note. */
@@ -40,6 +41,7 @@ function SheetContent({ ayah, onClose }: { ayah: AyahWithTranslation; onClose: (
   const toggleBookmark = useUserData((s) => s.toggleBookmark);
   const saveNote = useUserData((s) => s.saveNote);
   const [note, setNote] = useState(existingNote);
+  const bottomPad = useBottomPad(32);
   const ref = { ayahId: ayah.id, surah: ayah.surah, ayah: ayah.ayah };
 
   return (
@@ -52,7 +54,7 @@ function SheetContent({ ayah, onClose }: { ayah: AyahWithTranslation; onClose: (
         onPress={onClose}
         accessibilityLabel={t('close')}
       />
-      <View style={[styles.sheet, { backgroundColor: colors.card }]}>
+      <View style={[styles.sheet, { backgroundColor: colors.card, paddingBottom: bottomPad }]}>
         <Text style={[styles.title, { color: colors.text }]}>
           {t('ayahActions', { surah: ayah.surah, ayah: ayah.ayah })}
         </Text>

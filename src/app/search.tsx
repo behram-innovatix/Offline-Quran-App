@@ -12,6 +12,7 @@ import { TRANSLATION_DIRECTION } from '@/content/translations';
 import { SEARCH_LIMIT, searchQuran, splitMatches, type SearchResult } from '@/db/search';
 import { useQuery } from '@/db/use-query';
 import { useSettings } from '@/store/settings-store';
+import { useBottomPad } from '@/components/safe-area';
 
 /**
  * Search in the language you type: English searches the English translation,
@@ -20,6 +21,7 @@ import { useSettings } from '@/store/settings-store';
  */
 export default function SearchScreen() {
   const { t } = useTranslation();
+  const bottomPad = useBottomPad(24);
   const colors = useThemeColors();
   const [input, setInput] = useState('');
   const query = useDeferredValue(input);
@@ -64,7 +66,7 @@ export default function SearchScreen() {
         data={results.status === 'ready' ? results.data : []}
         keyExtractor={(r) => String(r.id)}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: bottomPad }}
         renderItem={({ item }) => <ResultRow item={item} query={query} />}
       />
     </View>

@@ -9,6 +9,7 @@ import { AudioBar } from '@/components/audio-bar';
 import { AyahActionsSheet } from '@/components/ayah-actions-sheet';
 import { AyahRow, HighlightedText } from '@/components/ayah-row';
 import { MiniPlayer } from '@/components/mini-player';
+import { useBottomPad } from '@/components/safe-area';
 import { StatusView } from '@/components/status-view';
 import { QURAN_FONT_FAMILY, useThemeColors } from '@/components/theme';
 import { TranslationPicker } from '@/components/translation-picker';
@@ -52,6 +53,7 @@ function Reader({ surah, startAyah }: { surah: Surah; startAyah: number | null }
   const toggleBookmark = useUserData((s) => s.toggleBookmark);
   const [selected, setSelected] = useState<AyahWithTranslation | null>(null);
   const edition: TranslationId | null = translation === 'off' ? null : translation;
+  const bottomPad = useBottomPad(110);
   const listRef = useRef<FlashListRef<AyahWithTranslation>>(null);
   // The ayah being recited in this surah (0 = basmala), or null.
   const recitingAyah = useHighlight((s) =>
@@ -116,7 +118,7 @@ function Reader({ surah, startAyah }: { surah: Surah; startAyah: number | null }
         initialScrollIndex={startAyah ? startAyah - 1 : undefined}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={VIEWABILITY}
-        contentContainerStyle={{ paddingBottom: 110 }}
+        contentContainerStyle={{ paddingBottom: bottomPad }}
         extraData={{ bookmarks, notes, fontSize }}
         ListHeaderComponent={
           <View style={[styles.header, { borderBottomColor: colors.border }]}>

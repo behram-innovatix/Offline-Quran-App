@@ -9,6 +9,7 @@ import { openSurah } from '@/content/navigation';
 import { getSurahQuizData, type QuizSurah } from '@/db/learn';
 import { useQuery } from '@/db/use-query';
 import { storage } from '@/store/storage';
+import { useBottomPad } from '@/components/safe-area';
 
 const ROUND = 10;
 const BEST_KEY = 'quiz-best-score';
@@ -23,6 +24,7 @@ export default function QuizScreen() {
 
 function Quiz({ surahs }: { surahs: QuizSurah[] }) {
   const { t, i18n } = useTranslation();
+  const bottomPad = useBottomPad(40);
   const colors = useThemeColors();
   const lang = i18n.language === 'ar' ? 'ar' : 'en';
   const newRound = () => buildQuizRound(surahs, lang, ROUND, makeRandom(Date.now() & 0x7fffffff));
@@ -90,7 +92,7 @@ function Quiz({ surahs }: { surahs: QuizSurah[] }) {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}>
       <View style={[styles.progress, { backgroundColor: colors.chip }]}>
         <View
           style={{
