@@ -10,7 +10,10 @@
  *   base app to 200 MB, so the files go into install-time asset packs. Play installs
  *   them together with the app; they are read through the same asset:/// paths.
  *
- * The app plays them from asset:///recitations/<reciter>/NNN.mp3.
+ * If assets/content/audio-compressed-manifest.json exists for the reciter, the compressed
+ * Opus files (npm run pipeline:compress-audio, made from the verified MP3s) are built in
+ * instead, each verified against that manifest. The app plays
+ * asset:///recitations/<reciter>/NNN.<ext> (ext = opus or mp3).
  */
 const crypto = require('crypto');
 const fs = require('fs');
@@ -31,16 +34,49 @@ function readManifest(projectRoot) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
+/**
+ * Where the built-in files come from: the compressed Opus set when its manifest exists
+ * (smaller app), otherwise the original MP3s from audio-manifest.json.
+ */
+function recitationSource(projectRoot, reciter) {
+  const compressedManifest = path.join(projectRoot, 'assets', 'content', 'audio-compressed-manifest.json');
+  if (fs.existsSync(compressedManifest)) {
+    const m = JSON.parse(fs.readFileSync(compressedManifest, 'utf8'));
+    if (m.reciterId === reciter.id) {
+      return {
+        ext: m.extension,
+        files: m.files,
+        getFile: async (surah) => {
+          const entry = m.files[String(surah)];
+          const file = path.join(projectRoot, '.recitation-compressed', reciter.id, nnn(surah) + '.' + m.extension);
+          if (!entry || !fs.existsSync(file) || sha256File(file) !== entry.sha256) {
+            throw new Error(
+              'with-recitation-assets: compressed recitation file missing or changed: ' + file +
+                '. Run "npm run pipeline:compress-audio" (see pipeline/align/README.md).',
+            );
+          }
+          return file;
+        },
+      };
+    }
+  }
+  return {
+    ext: 'mp3',
+    files: reciter.files,
+    getFile: (surah) => ensureFile(projectRoot, reciter, surah),
+  };
+}
+
 function nnn(surah) {
   return String(surah).padStart(3, '0');
 }
 
 /** Splits the surahs into asset packs by size (deterministic, from the manifest). */
-function planPacks(reciter) {
+function planPacks(source) {
   const packs = [];
   let current = { name: `recitations_${packs.length + 1}`, surahs: [], bytes: 0 };
   for (let surah = 1; surah <= 114; surah++) {
-    const bytes = reciter.files[String(surah)].bytes;
+    const bytes = source.files[String(surah)].bytes;
     if (current.bytes + bytes > MAX_PACK_BYTES && current.surahs.length > 0) {
       packs.push(current);
       current = { name: `recitations_${packs.length + 1}`, surahs: [], bytes: 0 };
@@ -119,11 +155,11 @@ async function ensureFile(projectRoot, reciter, surah) {
   throw new Error(`Could not get ${url}`);
 }
 
-function copyInto(files, destDir, reciterId) {
+function copyInto(files, destDir, reciterId, ext) {
   const dir = path.join(destDir, 'recitations', reciterId);
   fs.mkdirSync(dir, { recursive: true });
   for (const { surah, file } of files) {
-    fs.copyFileSync(file, path.join(dir, `${nnn(surah)}.mp3`));
+    fs.copyFileSync(file, path.join(dir, `${nnn(surah)}.${ext}`));
   }
 }
 
@@ -137,14 +173,15 @@ function withRecitationAssets(config, props = {}) {
       const { projectRoot, platformProjectRoot } = cfg.modRequest;
       const reciter = readManifest(projectRoot).reciters.find((r) => r.id === reciterId);
       if (!reciter) throw new Error(`with-recitation-assets: unknown reciter ${reciterId}`);
+      const source = recitationSource(projectRoot, reciter);
 
       const files = [];
       for (let surah = 1; surah <= 114; surah++) {
-        files.push({ surah, file: await ensureFile(projectRoot, reciter, surah) });
+        files.push({ surah, file: await source.getFile(surah) });
       }
 
       if (usePacks) {
-        for (const pack of planPacks(reciter)) {
+        for (const pack of planPacks(source)) {
           const moduleDir = path.join(platformProjectRoot, pack.name);
           fs.mkdirSync(moduleDir, { recursive: true });
           fs.writeFileSync(
@@ -155,10 +192,11 @@ function withRecitationAssets(config, props = {}) {
             files.filter((f) => pack.surahs.includes(f.surah)),
             path.join(moduleDir, 'src', 'main', 'assets'),
             reciterId,
+            source.ext,
           );
         }
       } else {
-        copyInto(files, path.join(platformProjectRoot, 'app', 'src', 'main', 'assets'), reciterId);
+        copyInto(files, path.join(platformProjectRoot, 'app', 'src', 'main', 'assets'), reciterId, source.ext);
       }
       return cfg;
     },
@@ -169,7 +207,7 @@ function withRecitationAssets(config, props = {}) {
       const reciter = readManifest(cfg.modRequest.projectRoot).reciters.find(
         (r) => r.id === reciterId,
       );
-      for (const pack of planPacks(reciter)) {
+      for (const pack of planPacks(recitationSource(cfg.modRequest.projectRoot, reciter))) {
         const line = `include ':${pack.name}'`;
         if (!cfg.modResults.contents.includes(line)) cfg.modResults.contents += `\n${line}\n`;
       }
@@ -179,7 +217,7 @@ function withRecitationAssets(config, props = {}) {
       const reciter = readManifest(cfg.modRequest.projectRoot).reciters.find(
         (r) => r.id === reciterId,
       );
-      const names = planPacks(reciter).map((p) => `":${p.name}"`).join(', ');
+      const names = planPacks(recitationSource(cfg.modRequest.projectRoot, reciter)).map((p) => `":${p.name}"`).join(', ');
       if (!cfg.modResults.contents.includes('assetPacks')) {
         cfg.modResults.contents = cfg.modResults.contents.replace(
           /android\s*\{/,
@@ -194,3 +232,4 @@ function withRecitationAssets(config, props = {}) {
 
 module.exports = withRecitationAssets;
 module.exports.planPacks = planPacks;
+module.exports.recitationSource = recitationSource;

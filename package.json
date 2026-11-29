@@ -78,7 +78,8 @@
     "pipeline:typecheck": "tsc --noEmit -p pipeline",
     "pipeline:audio": "tsx pipeline/src/audio-manifest.ts",
     "pipeline:icons": "tsx pipeline/src/make-icons.ts",
-    "pipeline:align": "pipeline\\align\\.venv\\Scripts\\python.exe -I pipeline/align/align.py"
+    "pipeline:align": "pipeline\\align\\.venv\\Scripts\\python.exe -I pipeline/align/align.py",
+    "pipeline:compress-audio": "pipeline\\align\\.venv\\Scripts\\python.exe -I pipeline/align/compress_audio.py"
   },
   "private": true
 }

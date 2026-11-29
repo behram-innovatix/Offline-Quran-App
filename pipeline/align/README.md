@@ -31,3 +31,21 @@ npm run pipeline:build                                      # load timings into 
 - Cross-check: Hudhaifi ayah starts agree with mp3quran's independent ayah timings to within
   a 0.7–0.9 s median (theirs mark the breath before an ayah).
 - CPU only: roughly 10 minutes per hour of audio on an i7-1355U.
+
+## Compressed built-in recitation (smaller app)
+
+```powershell
+npm run pipeline:compress-audio
+```
+
+Re-encodes the built-in reciter (Hudhaifi) to **Ogg Opus, mono, ~32 kbps** (about half the size
+of the 64 kbps MP3s; 824 MB → ~410 MB). Every source MP3 is verified against
+`assets/content/audio-manifest.json` first. Durations are checked to be unchanged, so word
+timings made from the MP3s still apply.
+
+- Output files: `.recitation-compressed/hudhaifi/NNN.opus`. These are **gitignored** but **not
+  ignored in `.easignore`**, so EAS builds receive them and GitHub never stores them.
+- Checksums: `assets/content/audio-compressed-manifest.json` (committed). The build plugin
+  `plugins/with-recitation-assets.js` verifies every file against it, and fails the build with
+  a clear message if the files are missing (run the command above first).
+- Keep `.easignore` in sync with `.gitignore` (EAS uses it instead of `.gitignore`).
